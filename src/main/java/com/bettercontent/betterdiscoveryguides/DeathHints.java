@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 /** Each catalogue row's sources are workspace-relative implementation references (or named vanilla classes).
- * DeathHintClient selects menu/final-death advice; pause-only rows are not rendered. */
+ * DeathHintClient selects menu advice; pause and death tips are disabled. */
 final class DeathHints {
     static final DeathHint FALLBACK = new DeathHint("review_controls", "controls.pack_specific_actions", "discovery",
         "Options > Controls lists your current bindings. Practice the unfamiliar ones somewhere safe.",

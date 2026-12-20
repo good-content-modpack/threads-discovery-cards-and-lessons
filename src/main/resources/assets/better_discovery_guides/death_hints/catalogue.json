@@ -565,7 +565,7 @@
       "id": "sugar_cost",
       "concept_id": "survival.hunger_and_nutrition",
       "pool": "survival",
-      "text": "Carbs amplify nutrition benefits and Alcohol penalties, but increase hunger and nutrient drain. If a benefit fades, replenish the depleted food group.",
+      "text": "Sugar temporarily amplifies nutrition benefits and Alcohol penalties, but increases hunger and nutrient drain. If a benefit fades, replenish the depleted food group.",
       "contexts": [
         "hunger",
         "combat"

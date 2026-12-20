@@ -11,8 +11,9 @@ import net.minecraft.network.chat.Component;
 import java.util.*;
 
 /** Native DeathScreen rendering and both production overlays, with inert controls and a supplied recap. */
-final class CombinedDeathVisualScreen extends DeathScreen {
+final class CombinedDeathVisualScreen extends DeathScreen implements DeathHintClient.RecapPreview {
     private final DeathHint hint;
+    @Override public DeathHint hint() { return hint; }
     CombinedDeathVisualScreen(DeathHint hint){super(Component.literal("The final fall ended this life."),false);this.hint=hint;}
     @Override protected void init(){
         addRenderableWidget(Button.builder(Component.translatable("deathScreen.respawn"),b->{}).bounds(width/2-100,height/4+72,200,20).build());

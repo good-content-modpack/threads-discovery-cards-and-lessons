@@ -59,21 +59,26 @@ public final class DeathHintClient {
     @SubscribeEvent public static void clone(ClientPlayerNetworkEvent.Clone event) {
         if (lifecycle != null) lifecycle.respawn();
     }
+    /** Only the isolated visual fixture supplies a hint for recap layout checks. */
+    interface RecapPreview { DeathHint hint(); }
+
     @SubscribeEvent public static void beforeRender(ScreenEvent.Render.Pre event) {
-        if(event.getScreen() instanceof DeathScreen screen && ModList.get().isLoaded("better_deaths_door")) {
-            var selected=lifecycle().deathTip(DeathHints.INSTANCE.all(), id->ModList.get().isLoaded(id),RANDOM,Util.getMillis());
-            if(selected!=null)InjuryLayout.reserve(screen,Minecraft.getInstance().font.split(text(selected.hint()),InjuryLayout.textWidth(screen)).size(),Minecraft.getInstance().font.lineHeight);
+        var screen = event.getScreen();
+        if (screen instanceof RecapPreview selected) {
+            InjuryLayout.reserve(screen,Minecraft.getInstance().font.split(text(selected.hint()),InjuryLayout.textWidth(screen)).size(),Minecraft.getInstance().font.lineHeight);
         }
     }
 
     @SubscribeEvent public static void render(ScreenEvent.Render.Post event) {
         var screen = event.getScreen();
-        boolean menu = screen instanceof TitleScreen;
-        if (!menu && !(screen instanceof DeathScreen)) return;
-        String surface = menu ? "menu" : "death";
+        if (screen instanceof RecapPreview preview) {
+            renderHint(event.getGuiGraphics(), screen, preview.hint());
+            return;
+        }
+        if (!(screen instanceof TitleScreen)) return;
+        String surface = "menu";
         var before = lifecycle().state(surface);
-        var selected = menu ? lifecycle().menuTip(DeathHints.INSTANCE.all(), id -> ModList.get().isLoaded(id), RANDOM)
-            : lifecycle().deathTip(DeathHints.INSTANCE.all(), id -> ModList.get().isLoaded(id), RANDOM, Util.getMillis());
+        var selected = lifecycle().menuTip(DeathHints.INSTANCE.all(), id -> ModList.get().isLoaded(id), RANDOM);
         if (selected != null && renderHint(event.getGuiGraphics(), screen, selected.hint())) lifecycle().displayed(selected, surface);
         if (!before.equals(lifecycle().state(surface))) DeathHintStore.save(surface,lifecycle().state(surface));
     }

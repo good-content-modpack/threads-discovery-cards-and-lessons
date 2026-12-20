@@ -37,11 +37,11 @@
     {
       "id": "nutrition",
       "concept_id": "survival.hunger_and_nutrition",
-      "sources": ["mod_source/better-survival-physiology/src/main/java/com/bettercontent/bettersurvivalphysiology/nutrition/NativeDietRoster.java", "mod_source/better-survival-physiology/src/main/java/com/bettercontent/bettersurvivalphysiology/nutrition/DietDairySplit.java"],
+      "sources": ["mod_source/better-survival-physiology/src/main/java/com/bettercontent/bettersurvivalphysiology/nutrition/NativeDietRoster.java", "mod_source/better-survival-physiology/src/main/java/com/bettercontent/bettersurvivalphysiology/nutrition/ServingVectors.java"],
       "owner": "better-survival-physiology",
       "category": "Nutrition",
       "headline": "Balancing Nutrition",
-      "body": "Hunger and nutrition are separate. Diet has five native groups: Protein, Carbs, Spice, Vegetables, and optional Alcohol. Meat and eggs help Protein; grain, fruit and dairy help Carbs; eating varied foods unlocks benefits.",
+      "body": "Hunger and nutrition are separate. Balance Protein, Fruit, Grains, Vegetables and Dairy. Bread supplies Grains, apples supply Fruit, and milk supplies Dairy.",
       "action": "Open nutrition and look at your lowest group.",
       "art": "better_discovery_guides:textures/gui/loading_briefs/nutrition.png"
     },
@@ -62,9 +62,9 @@
       "sources": ["mod_source/better-survival-physiology/src/main/java/com/bettercontent/bettersurvivalphysiology/metabolism/MetabolicMath.java", "mod_source/better-survival-physiology/src/main/java/com/bettercontent/bettersurvivalphysiology/nutrition/NutritionDrain.java"],
       "owner": "better-survival-physiology",
       "category": "Metabolism",
-      "headline": "Carbs and Alcohol",
-      "body": "Carbs amplify unlocked food benefits and Alcohol penalties. Higher Carbs also make hunger and nutrients drain faster.",
-      "action": "Check your Carbs before a long trip.",
+      "headline": "Sugar and Alcohol",
+      "body": "Sugar temporarily amplifies food benefits and Alcohol penalties. It also makes hunger and nutrients drain faster. Spice costs health and briefly boosts mining and movement.",
+      "action": "Check the food tooltip before a long trip.",
       "art": "better_discovery_guides:textures/gui/loading_briefs/metabolism.png"
     },
     {
