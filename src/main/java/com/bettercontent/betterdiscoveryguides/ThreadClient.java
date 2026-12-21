@@ -21,7 +21,8 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RenderGuiEvent;
+import com.bettercontent.gameplaynotices.NoticeTheme;
+import com.bettercontent.gameplaynotices.PersistentNotices;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -37,7 +38,7 @@ public final class ThreadClient {
     static final int ART_TEXTURE_HEIGHT = 384;
     public static final KeyMapping OPEN = new KeyMapping("key.better_discovery_guides.open_reader", InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_M, "key.categories.better_discovery_guides");
-    private static List<ThreadNetwork.Card> cards = List.of();
+    private static UnreadThreadList unread = new UnreadThreadList(List.of(), 0);
 
     private ThreadClient() {}
 
@@ -45,7 +46,8 @@ public final class ThreadClient {
     static Component readerBinding() { return OPEN.getTranslatedKeyMessage(); }
 
     public static void receive(ThreadNetwork.Sync sync) {
-        cards = sync.cards();
+        var cards = sync.cards();
+        unread = UnreadThreadList.select(cards, PersistentNotices.LIMIT);
         if (sync.open()) Minecraft.getInstance().setScreen(new ThreadDeckScreen(cards));
         else if (Minecraft.getInstance().screen instanceof ThreadDeckScreen deck) deck.updateCards(cards);
     }
@@ -60,7 +62,7 @@ public final class ThreadClient {
 
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        cards = List.of();
+        unread = new UnreadThreadList(List.of(), 0);
     }
 
     @SubscribeEvent
@@ -75,10 +77,17 @@ public final class ThreadClient {
     }
 
     @SubscribeEvent
-    public static void render(RenderGuiEvent.Post event) {
-        var minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.screen != null) return;
-        renderUnread(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(), event.getWindow().getGuiScaledHeight());
+    public static void contributeUnread(PersistentNotices event) {
+        if (unread.empty()) return;
+        var side = PersistentNotices.Side.RIGHT;
+        event.heading(side, new PersistentNotices.Row(Component.literal("Threads"), readerBinding(), NoticeTheme.THREADS),
+                unread.olderCount(), "hud.better_discovery_guides.older");
+        for (var card : unread.visible()) {
+            var definition = ThreadArt.BY_ID.get(card.id());
+            String shortName = definition == null ? card.title() : definition.shortTitle();
+            event.put(side, "better_discovery_guides:" + card.id(),
+                    new PersistentNotices.Row(Component.literal(shortName), Component.empty(), NoticeTheme.THREADS));
+        }
     }
 
     private static int mix(int value) {
@@ -87,52 +96,6 @@ public final class ThreadClient {
         value ^= value >>> 15;
         value *= 0x846CA68B;
         return value ^ (value >>> 16);
-    }
-
-    /** Matches the central tease notices: outlined text over the world, no panel behind it. */
-    private static void renderUnread(GuiGraphics graphics, int screenWidth, int screenHeight) {
-        var pending = UnreadThreadList.select(cards, UnreadBadgeLayout.visibleRows(screenHeight));
-        if (pending.empty()) return;
-        String binding = readerBinding().getString();
-        int keyWidth = Math.min(54, Math.max(14, Minecraft.getInstance().font.width(binding) + 8));
-        int lines = pending.visible().size() + (pending.olderCount() > 0 ? 1 : 0);
-        var layout = UnreadBadgeLayout.calculate(screenWidth, screenHeight, keyWidth, lines);
-        int textWidth = Math.max(1, layout.width() - 12);
-        String key = fit(binding, layout.keyWidth());
-        drawOutlined(graphics, key, layout.right()-Minecraft.getInstance().font.width(key), layout.y()+3, HEADING);
-        drawTeaseLine(graphics, "Threads", layout.right()-Minecraft.getInstance().font.width(key)-5, layout.y()+3,
-            Math.max(1, layout.keyX()-layout.x()-9), TEXT);
-        for (int i = 0; i < pending.visible().size(); i++) {
-            var card = pending.visible().get(i);
-            var definition = ThreadArt.BY_ID.get(card.id());
-            String shortName = definition == null ? card.title() : definition.shortTitle();
-            drawTeaseLine(graphics, shortName, layout.right(), layout.y()+21+i*12, textWidth, MUTED_TEXT);
-        }
-        if (pending.olderCount() > 0) drawTeaseLine(graphics,
-            "+"+pending.olderCount()+" older", layout.right(),
-            layout.y()+21+pending.visible().size()*12, textWidth, HEADING);
-    }
-
-    private static void drawTeaseLine(GuiGraphics graphics, String text, int right, int y, int maxWidth, int color) {
-        String fitted = fit(text, maxWidth);
-        drawOutlined(graphics, fitted, right - Minecraft.getInstance().font.width(fitted), y, color);
-    }
-
-    private static void drawOutlined(GuiGraphics graphics, String text, int x, int y, int color) {
-        var font = Minecraft.getInstance().font;
-        int outline = color & 0xFF000000;
-        for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++) {
-            if (ox != 0 || oy != 0) graphics.drawString(font, text, x+ox, y+oy, outline, false);
-        }
-        graphics.drawString(font, text, x, y, color, false);
-    }
-
-    private static String fit(String text, int maxWidth) {
-        var font = Minecraft.getInstance().font;
-        if (font.width(text) <= maxWidth) return text;
-        if (font.width("…") > maxWidth) return "";
-        while (!text.isEmpty() && font.width(text + "…") > maxWidth) text = text.substring(0, text.length()-1);
-        return text + "…";
     }
 
     static void renderSealedPlate(GuiGraphics graphics,int x,int y,int width,int height,int suitColor,int aspectColor,int seed,boolean selected) {
