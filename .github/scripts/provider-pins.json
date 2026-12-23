@@ -4,6 +4,7 @@
   "providers": [
     {
       "repository": "better-magic-chunk-anchors",
+      "github": "good-content-modpack/powered-chunk-loaders",
       "modId": "better_magic_chunk_anchors",
       "artifact": "better-magic-chunk-anchors-0.1.0.jar",
       "dependsOn": [],
@@ -17,6 +18,7 @@
     },
     {
       "repository": "better-spirit-commerce",
+      "github": "good-content-modpack/malum-spirit-shard-trading",
       "modId": "better_spirit_commerce",
       "artifact": "better-spirit-commerce-1.0.1.jar",
       "dependsOn": [
@@ -26,6 +28,7 @@
     },
     {
       "repository": "better-survival-hud",
+      "github": "good-content-modpack/auto-fading-survival-hud",
       "modId": "better_survival_hud",
       "artifact": "better-survival-hud-1.0.0.jar",
       "dependsOn": [],
@@ -33,6 +36,7 @@
     },
     {
       "repository": "better-industrial-heat",
+      "github": "good-content-modpack/heat-pipes-and-coolant-loops",
       "modId": "better_industrial_heat",
       "artifact": "better-industrial-heat-0.1.0.jar",
       "dependsOn": [],
@@ -40,6 +44,7 @@
     },
     {
       "repository": "better-chemlib-hazards",
+      "github": "geraldsummers/better-chemlib-hazards",
       "modId": "better_chemlib_hazards",
       "artifact": "better-chemlib-hazards-0.2.0.jar",
       "dependsOn": [
@@ -49,6 +54,7 @@
     },
     {
       "repository": "better-compat-fixes",
+      "github": "good-content-modpack/cross-mod-fixes-and-tweaks",
       "modId": "better_compat_fixes",
       "artifact": "better-compat-fixes-0.1.8.jar",
       "dependsOn": [
@@ -60,6 +66,7 @@
     },
     {
       "repository": "better-bumblezone-crops",
+      "github": "good-content-modpack/bumblezone-seed-nurseries",
       "modId": "better_bumblezone_crops",
       "artifact": "better-bumblezone-crops-0.1.0.jar",
       "dependsOn": [],
@@ -67,6 +74,7 @@
     },
     {
       "repository": "better-create-train-fuel",
+      "github": "good-content-modpack/create-speed-based-train-fuel-use",
       "modId": "better_create_train_fuel",
       "artifact": "better-create-train-fuel-0.1.0.jar",
       "dependsOn": [],
@@ -74,6 +82,7 @@
     },
     {
       "repository": "better-create-kinetic-loss",
+      "github": "good-content-modpack/create-transmission-losses",
       "modId": "better_create_kinetic_loss",
       "artifact": "better-create-kinetic-loss-0.1.0.jar",
       "dependsOn": [],
@@ -81,6 +90,7 @@
     },
     {
       "repository": "better-deaths-door",
+      "github": "good-content-modpack/deaths-door-injuries-and-treatment",
       "modId": "better_deaths_door",
       "artifact": "better-deaths-door-1.0.0.jar",
       "dependsOn": [
@@ -90,6 +100,7 @@
     },
     {
       "repository": "better-cave-encounters",
+      "github": "good-content-modpack/depth-scaled-cave-encounters",
       "modId": "better_cave_encounters",
       "artifact": "better-cave-encounters-0.2.1.jar",
       "dependsOn": [
@@ -99,6 +110,7 @@
     },
     {
       "repository": "better-oc2r-create-controls",
+      "github": "good-content-modpack/oc2r-create-machine-controls",
       "modId": "better_oc2r_create_controls",
       "artifact": "better-oc2r-create-controls-0.1.0.jar",
       "dependsOn": [],
@@ -106,6 +118,7 @@
     },
     {
       "repository": "better-oc2r-wireless-messaging",
+      "github": "good-content-modpack/oc2r-wireless-cards-and-relays",
       "modId": "better_oc2r_wireless_messaging",
       "artifact": "better-oc2r-wireless-messaging-1.0.0.jar",
       "dependsOn": [],
@@ -113,6 +126,7 @@
     },
     {
       "repository": "better-pillager-campaigns",
+      "github": "good-content-modpack/pillager-scouts-and-hunting-parties",
       "modId": "better_pillager_campaigns",
       "artifact": "better-pillager-campaigns-0.5.4.jar",
       "dependsOn": [
@@ -130,6 +144,7 @@
     },
     {
       "repository": "better-rail-beetle",
+      "github": "good-content-modpack/rail-beetle-automatic-track-layer",
       "modId": "better_rail_beetle",
       "artifact": "better-rail-beetle-0.1.0.jar",
       "dependsOn": [],
@@ -143,6 +158,7 @@
     },
     {
       "repository": "better-rpg-progression",
+      "github": "good-content-modpack/per-life-rpg-stats",
       "modId": "better_rpg_progression",
       "artifact": "better-rpg-progression-1.0.1.jar",
       "dependsOn": [],
@@ -156,6 +172,7 @@
     },
     {
       "repository": "better-survival-physiology",
+      "github": "good-content-modpack/nutrition-and-metabolism",
       "modId": "better_survival_physiology",
       "artifact": "better-survival-physiology-0.1.1.jar",
       "dependsOn": [],
@@ -163,6 +180,7 @@
     },
     {
       "repository": "better-tinkers-loot-affixes",
+      "github": "good-content-modpack/tinkers-part-affixes-and-reforging",
       "modId": "better_tinkers_loot_affixes",
       "artifact": "better-tinkers-loot-affixes-1.0.0.jar",
       "dependsOn": [],
@@ -176,6 +194,7 @@
     },
     {
       "repository": "better-world-management",
+      "github": "good-content-modpack/lineage-world-succession-and-inheritance",
       "modId": "better_world_management",
       "artifact": "better-world-management-0.1.0.jar",
       "dependsOn": [],

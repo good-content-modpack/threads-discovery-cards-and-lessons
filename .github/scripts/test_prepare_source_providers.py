@@ -54,6 +54,21 @@ class ProviderBootstrapTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'does not match pin'):
                 bootstrap.validate_checkout(self.root, {**self.provider, 'sourceCommit': 'a' * 40})
 
+    def test_source_remote_is_separate_from_the_checkout_identity(self):
+        path = self.root / 'pins.json'
+        source = {**self.provider, 'sourceCommit': 'b' * 40}
+        for remote in ('', 'other/repo', 'good-content-modpack/../repo', 'good-content-modpack/new-name'):
+            with self.subTest(remote=remote):
+                path.write_text(json.dumps({'schema': 'bc.better_discovery_guides_ci_providers.v1',
+                                            'baselineCommit': 'a' * 40, 'providers': [{**source, 'github': remote}]}))
+                if remote == 'good-content-modpack/new-name':
+                    _, ordered = bootstrap.plan(path)
+                    self.assertEqual(ordered[0]['repository'], 'example')
+                    self.assertEqual(ordered[0]['github'], remote)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'GitHub repository'):
+                        bootstrap.plan(path)
+
     def test_dependency_cycle_is_rejected(self):
         path = self.root / 'pins.json'
         path.write_text(json.dumps({'schema': 'bc.better_discovery_guides_ci_providers.v1', 'baselineCommit': 'a' * 40,

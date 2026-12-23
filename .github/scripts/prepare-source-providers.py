@@ -42,8 +42,11 @@ def plan(path):
         if p['artifact'] in artifacts:
             raise ValueError('duplicate provider artifact')
         artifacts.add(p['artifact'])
-        if 'sourceCommit' in p and not re.fullmatch('[0-9a-f]{40}', p['sourceCommit']):
-            raise ValueError(f'provider must use an exact source commit: {name}')
+        if 'sourceCommit' in p:
+            if not re.fullmatch('[0-9a-f]{40}', p['sourceCommit']):
+                raise ValueError(f'provider must use an exact source commit: {name}')
+            if not re.fullmatch(r'(good-content-modpack|geraldsummers)/[a-z0-9-]+', p.get('github', '')):
+                raise ValueError(f'provider must specify a GitHub repository: {name}')
     ordered, active, done = [], set(), set()
 
     def visit(name):
@@ -153,7 +156,7 @@ def prepare(args):
         checkout = sources / name
         subprocess.run(['git', 'init', str(checkout)], check=True)
         subprocess.run(['git', '-C', str(checkout), 'remote', 'add', 'origin',
-                        f'https://github.com/better-content/{name}.git'], check=True)
+                        f"https://github.com/{p['github']}.git"], check=True)
         subprocess.run(['git', '-C', str(checkout), 'fetch', '--depth=1', 'origin', p['sourceCommit']], check=True)
         subprocess.run(['git', '-C', str(checkout), 'checkout', '--detach', 'FETCH_HEAD'], check=True)
         validate_checkout(checkout, p)
