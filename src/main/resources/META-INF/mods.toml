@@ -6,7 +6,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="gerald"
-description='''Better Content player education: discovery cards, loading lessons, and contextual advice.'''
+description='''Good Content player education: discovery cards, loading lessons, and contextual advice.'''
 [[mixins]]
 config="better_discovery_guides.mixins.json"
 [[dependencies.${mod_id}]]

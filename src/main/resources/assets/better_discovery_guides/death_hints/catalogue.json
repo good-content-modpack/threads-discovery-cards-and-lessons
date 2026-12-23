@@ -1025,7 +1025,7 @@
       "id": "recipe_before_trip",
       "concept_id": "crafting.emi_authority",
       "pool": "discovery",
-      "text": "Better Content changes a lot of recipes. Open EMI before you gather. Carrying the wrong materials home is the expensive way to learn that.",
+      "text": "Good Content changes a lot of recipes. Open EMI before you gather. Carrying the wrong materials home is the expensive way to learn that.",
       "contexts": [],
       "required_mods": [
         "emi"
@@ -1386,7 +1386,7 @@
       "id": "end_route",
       "concept_id": "powers.doors_borrow_worlds",
       "pool": "discovery",
-      "text": "The vanilla End route is gone in Better Content. Dimensional Fonts are how you reach the other realms.",
+      "text": "The vanilla End route is gone in Good Content. Dimensional Fonts are how you reach the other realms.",
       "contexts": [],
       "required_mods": [
         "better_dimension_fonts"
