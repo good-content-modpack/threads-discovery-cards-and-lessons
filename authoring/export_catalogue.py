@@ -5,8 +5,8 @@ from pathlib import Path
 repo = Path(__file__).resolve().parent.parent
 cards = json.loads((repo / 'authoring/discoveries.json').read_text())['cards']
 # The card order also selects its item model; keep the surviving slots stable.
-assert sorted(c['order'] for c in cards) == [1, 3, 4, 5, 10, 23, 44]
-assert len({c['id'] for c in cards}) == 7
+assert sorted(c['order'] for c in cards) == [1, 2, 3, 4, 5, 10, 23, 44]
+assert len({c['id'] for c in cards}) == 8
 assert all(c.get('short_title') and len(c['short_title']) <= 24 for c in cards)
 textures = repo / 'src/main/resources/assets/better_discovery_guides/textures/gui/threads'
 # evidence.adapter_sources locates the trigger; evidence.implementation locates the rule
@@ -14,7 +14,8 @@ textures = repo / 'src/main/resources/assets/better_discovery_guides/textures/gu
 threads = []
 for card in cards:
     row = {k: v for k, v in card.items() if k not in {'scene', 'evidence'}}
-    if not (textures / f"{card['id']}.png").is_file():
+    art = 'first_hand_axe' if card['id'] == 'sharp_edge' else card['id']
+    if card['art'] != f'better_discovery_guides:textures/gui/threads/{art}.png' or not (textures / f'{art}.png').is_file():
         raise FileNotFoundError(f"Missing reviewed card art: {card['id']}")
     threads.append(row)
 output = {'schema': 'bc.better_discovery_guides.cards.v4', 'threads': threads}

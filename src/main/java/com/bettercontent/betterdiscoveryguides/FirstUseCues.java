@@ -33,6 +33,7 @@ import java.util.UUID;
 /** One-time personal teaching cues; item and movement work follows relevant changes. */
 public final class FirstUseCues {
     private static final String TIMER_KEY = "better_discovery_guides_hand_axe_onboarding_remaining";
+    private static final TagKey<net.minecraft.world.item.Item> SHARDS = TagKey.create(Registries.ITEM, new ResourceLocation("better_compat_fixes", "knapped_shards"));
     private static final TagKey<net.minecraft.world.item.Item> GRAINS = TagKey.create(Registries.ITEM, new ResourceLocation("diet", "grains"));
     private static final TagKey<net.minecraft.world.item.Item> FRUITS = TagKey.create(Registries.ITEM, new ResourceLocation("diet", "fruits"));
     private static final TagKey<net.minecraft.world.item.Item> VEGETABLES = TagKey.create(Registries.ITEM, new ResourceLocation("diet", "vegetables"));
@@ -54,7 +55,7 @@ public final class FirstUseCues {
         if (player.isSpectator()) once(player, "choose_return_point", "first_spectator_spawn", "entered");
         inspectInventory(player);
         inspectProximity(player, true);
-        if (!ThreadPlayerState.get(player).known.contains("first_hand_axe")) {
+        if (!ThreadPlayerState.get(player).known.contains("sharp_edge")) {
             CompoundTag saved = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
             int remaining = saved.contains(TIMER_KEY) ? saved.getInt(TIMER_KEY) : 600;
             ACTIVE_TIMERS.put(player.getUUID(), new OnboardingTimer(remaining));
@@ -71,13 +72,13 @@ public final class FirstUseCues {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
         OnboardingTimer timer = ACTIVE_TIMERS.get(player.getUUID());
         if (timer == null) return;
-        if (ThreadPlayerState.get(player).known.contains("first_hand_axe")) {
+        if (ThreadPlayerState.get(player).known.contains("sharp_edge")) {
             ACTIVE_TIMERS.remove(player.getUUID());
             return;
         }
         if (timer.tick(player.isSpectator())) {
             ACTIVE_TIMERS.remove(player.getUUID());
-            once(player, "first_hand_axe", "onboarding_elapsed", "active_30_seconds");
+            once(player, "sharp_edge", "onboarding_elapsed", "active_30_seconds");
             saveRemaining(player, 0);
         }
     }
@@ -133,6 +134,7 @@ public final class FirstUseCues {
         ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (key == null) return;
         String item = key.toString();
+        if (!player.isSpectator() && stack.is(SHARDS)) once(player, "first_hand_axe", "knapped_shard_acquired", "first");
         if (DRYABLE.contains(item)) once(player, "dry_food_for_journey", "dryable_food_acquired", "first");
         if (item.equals("tconstruct:pickaxe")) once(player, "find_dimensional_font", "first_tinkers_tool", "assembled");
         if (item.startsWith("tconstruct:") && stack.isDamageableItem() && stack.getDamageValue() * 5 >= stack.getMaxDamage() * 4)

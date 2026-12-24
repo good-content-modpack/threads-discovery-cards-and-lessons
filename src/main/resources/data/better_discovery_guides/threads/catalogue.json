@@ -23,6 +23,32 @@
       "short_title": "Return Point"
     },
     {
+      "id": "sharp_edge",
+      "concept_id": "world.sharp_edge",
+      "owner": "better-discovery-guides",
+      "title": "A Sharp Edge",
+      "short_title": "A Sharp Edge",
+      "topic": "world",
+      "order": 2,
+      "art": "better_discovery_guides:textures/gui/threads/first_hand_axe.png",
+      "event": "You have had a moment to get your bearings.",
+      "cause": "Break loose rocks for pebbles and twigs for sticks. One pebble, bone or piece of flint can give you both cutting edges.",
+      "action": "Hold the pebble, bone or flint and right-click stone or cobblestone until it splits. Pick up both shards and gather two sticks for handles.",
+      "recipe_items": [
+        {
+          "recipe": "better_compat_fixes:flint_from_gravel"
+        }
+      ],
+      "discovery_routes": [
+        {
+          "id": "sharp_edge",
+          "type": "onboarding_elapsed",
+          "value": "active_30_seconds",
+          "producer": "better-discovery-guides"
+        }
+      ]
+    },
+    {
       "id": "first_hand_axe",
       "concept_id": "world.first_hand_axe",
       "owner": "better-discovery-guides",
@@ -30,14 +56,14 @@
       "topic": "world",
       "order": 3,
       "art": "better_discovery_guides:textures/gui/threads/first_hand_axe.png",
-      "event": "You have had a moment to get your bearings.",
-      "cause": "A primitive hand axe starts your wood supply. Hanging roots can become its canvas binding without a knife; a primitive knife opens the alternative route from grass to straw to canvas.",
-      "action": "Compare the rock, flint, and bone axes and knives below in EMI. Choose a route, make an axe, then gather wood for the Tinkers stations.",
+      "event": "You picked up a sharp shard.",
+      "cause": "The shard sets your tool's material. Craft one with a stick or twig for a butcher knife. Cut grass with it and craft four straw into canvas.",
+      "action": "Underground, four hanging roots also make canvas without a knife. Combine canvas, a shard and a stick or twig for a hand axe. Use it to gather wood.",
       "discovery_routes": [
         {
           "id": "first_hand_axe",
-          "type": "onboarding_elapsed",
-          "value": "active_30_seconds",
+          "type": "knapped_shard_acquired",
+          "value": "first",
           "producer": "better-discovery-guides"
         }
       ],

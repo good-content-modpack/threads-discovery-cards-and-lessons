@@ -50,15 +50,15 @@ final class EarlyTeachingTest {
             .getAsJsonObject().getAsJsonArray("cards");
         var ids = new java.util.HashSet<String>();
         authored.forEach(row -> ids.add(row.getAsJsonObject().get("id").getAsString()));
-        assertEquals(Set.copyOf(ThreadArt.IDS),ids); assertEquals(7,ids.size());
+        assertEquals(Set.copyOf(ThreadArt.IDS),ids); assertEquals(8,ids.size());
         assertTrue(java.util.Collections.disjoint(ids,Set.of("spirits_are_materials","underground_pressure_builds","returned_traces","deaths_door")));
         var types=ThreadArt.BY_ID.values().stream().flatMap(d->d.discoveryRoutes().stream()).map(ThreadDefinition.Route::type).collect(Collectors.toSet());
         assertTrue(java.util.Collections.disjoint(types,Set.of("spirit_acquired","depth_pressure","trace_return","deaths_door","straw_acquired","depth_warning","spirit_market_contact")));
         assertFalse(ThreadArt.BY_ID.containsKey("font_trip_time_budget"));
     }
-    @Test void onlyTheSevenSelectedCardsAreActive() {
+    @Test void onlyTheEightSelectedCardsAreActive() {
         var catalogue = ThreadDefinitions.INSTANCE;
-        assertEquals(java.util.List.of("choose_return_point", "first_hand_axe", "start_tinkers_tools",
+        assertEquals(java.util.List.of("choose_return_point", "sharp_edge", "first_hand_axe", "start_tinkers_tools",
             "make_backpack", "transplanted_cultivar", "maintain_tinkers_tool", "find_dimensional_font"),
             catalogue.all().stream().map(ThreadDefinition::id).toList());
         var state = new ThreadPlayerState();

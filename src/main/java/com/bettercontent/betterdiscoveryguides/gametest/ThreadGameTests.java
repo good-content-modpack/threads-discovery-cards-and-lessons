@@ -118,7 +118,7 @@ public final class ThreadGameTests {
             p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             com.bettercontent.betterdiscoveryguides.FirstUseCues.login(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
             for(int i=0;i<600;i++) tick(p);
-            h.assertFalse(ThreadPlayerState.get(p).known.contains("first_hand_axe"),"Spectator ticks must not progress onboarding");
+            h.assertFalse(ThreadPlayerState.get(p).known.contains("sharp_edge"),"Spectator ticks must not progress onboarding");
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             for(int i=0;i<300;i++) tick(p);
             com.bettercontent.betterdiscoveryguides.FirstUseCues.logout(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
@@ -126,13 +126,14 @@ public final class ThreadGameTests {
             var replacement=new net.minecraftforge.common.util.FakePlayer(p.serverLevel(),p.getGameProfile());
             com.bettercontent.betterdiscoveryguides.FirstUseCues.respawn(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(replacement,false));
             for(int i=0;i<299;i++) tick(replacement);
-            h.assertFalse(ThreadPlayerState.get(p).known.contains("first_hand_axe"),"599 active ticks must not award after player replacement");
+            h.assertFalse(ThreadPlayerState.get(p).known.contains("sharp_edge"),"599 active ticks must not award after player replacement");
             tick(replacement);
-            h.assertTrue(ThreadPlayerState.get(p).generationCounts.getOrDefault("first_hand_axe",0)==1,"600th active tick must award once");
+            h.assertTrue(ThreadPlayerState.get(p).generationCounts.getOrDefault("sharp_edge",0)==1,"600th active tick must award once");
+            h.assertFalse(ThreadPlayerState.get(p).known.contains("first_hand_axe"),"Timer alone cannot award the shard lesson");
             com.bettercontent.betterdiscoveryguides.FirstUseCues.logout(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
             com.bettercontent.betterdiscoveryguides.FirstUseCues.login(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
             for(int i=0;i<600;i++) tick(p);
-            h.assertTrue(ThreadPlayerState.get(p).generationCounts.getOrDefault("first_hand_axe",0)==1,"Known card must not restart timer");
+            h.assertTrue(ThreadPlayerState.get(p).generationCounts.getOrDefault("sharp_edge",0)==1,"Known card must not restart timer");
             com.bettercontent.betterdiscoveryguides.FirstUseCues.logout(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
         });
     }
