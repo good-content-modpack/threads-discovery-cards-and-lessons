@@ -30,8 +30,8 @@
       "owner": "better-drinking-water",
       "category": "Hydration",
       "headline": "Drinking Safe Water",
-      "body": "Collect rain or melt snow by a campfire. Neither guarantees safe water. Check the bottle and purify to level 3 before drinking or equipping it in a Curios slot.",
-      "action": "Prepare safe drinking water before you travel.",
+      "body": "Fill a glass bottle or terracotta bowl with water. Smelt it in a furnace and check for purity 3. Rain and melted snow are not always safe.",
+      "action": "Equip purified water in the Curios drinks slot to drink automatically.",
       "art": "better_discovery_guides:textures/gui/loading_briefs/water.png"
     },
     {
@@ -81,11 +81,11 @@
     {
       "id": "movement",
       "concept_id": "controls.pack_specific_actions",
-      "sources": ["better-content-modpack/options.txt", "mod_source/better-compat-fixes/src/main/java/com/bettercontent/bettercompatfixes/learning/ParCoolControlLearning.java"],
+      "sources": ["better-content-modpack/options.txt", "better-content-modpack/defaultconfigs/parcool-server.toml", "mod_source/better-compat-fixes/src/main/java/com/bettercontent/bettercompatfixes/learning/ParCoolControlLearning.java"],
       "owner": "better-compat-fixes",
       "category": "Movement",
       "headline": "Movement Controls",
-      "body": "Open the skill tree with {skill_tree}. Unlock Vault, then fast run ({fast_run}) into a low obstacle. Learn Trick Jump to unlock Dodge ({dodge} plus a direction). Watch your stamina.",
+      "body": "Vault and Dodge are available from the start. Fast run ({fast_run}) into a low obstacle to vault. Press Dodge ({dodge}) while moving to dodge in that direction. Watch your stamina.",
       "action": "Practice the movements on safe ground.",
       "art": "better_discovery_guides:textures/gui/loading_briefs/movement.png"
     },

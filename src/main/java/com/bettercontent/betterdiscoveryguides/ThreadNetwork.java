@@ -17,27 +17,19 @@ public final class ThreadNetwork {
     private static int messageId;
     private ThreadNetwork(){}
     public static void register(){CHANNEL.messageBuilder(HintContext.class,messageId++,NetworkDirection.PLAY_TO_CLIENT).encoder(HintContext::encode).decoder(HintContext::decode).consumerMainThread(HintContext::handle).add();CHANNEL.messageBuilder(Sync.class,messageId++,NetworkDirection.PLAY_TO_CLIENT).encoder(Sync::encode).decoder(Sync::decode).consumerMainThread(Sync::handle).add();CHANNEL.messageBuilder(Action.class,messageId++,NetworkDirection.PLAY_TO_SERVER).encoder(Action::encode).decoder(Action::decode).consumerMainThread(Action::handle).add();CHANNEL.messageBuilder(DeathContext.class,messageId++,NetworkDirection.PLAY_TO_CLIENT).encoder(DeathContext::encode).decoder(DeathContext::decode).consumerMainThread(DeathContext::handle).add();}
-    public static void deathHint(ServerPlayer player, String context) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new DeathContext(player.getUUID(), context));
-    }
+    // Keep v3 packet IDs and consume legacy context messages from older servers without displaying advice.
     public record DeathContext(UUID player, String context) {
-        public DeathContext {
-            Objects.requireNonNull(player);
-            if (!DeathHintContext.CATEGORIES.contains(context)) throw new IllegalArgumentException("invalid death context");
-        }
         void encode(FriendlyByteBuf buffer) { buffer.writeUUID(player); buffer.writeUtf(context, 16); }
         static DeathContext decode(FriendlyByteBuf buffer) { return new DeathContext(buffer.readUUID(), buffer.readUtf(16)); }
         static void handle(DeathContext message, Supplier<NetworkEvent.Context> context) {
-            context.get().enqueueWork(() -> DeathHintClient.receive(message.player(), message.context()));
             context.get().setPacketHandled(true);
         }
     }
-    public static void hintContext(ServerPlayer player,String context){CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new HintContext(player.getUUID(),context));}
     public record HintContext(UUID player,String context){
         public HintContext{Objects.requireNonNull(player);if(context==null||!context.matches("[a-z0-9_:-]{0,64}"))throw new IllegalArgumentException("invalid hint context");}
         void encode(FriendlyByteBuf b){b.writeUUID(player);b.writeUtf(context,64);}
         static HintContext decode(FriendlyByteBuf b){return new HintContext(b.readUUID(),b.readUtf(64));}
-        static void handle(HintContext m,Supplier<NetworkEvent.Context> c){c.get().enqueueWork(()->ContextHintClient.receive(m.player(),m.context()));c.get().setPacketHandled(true);}
+        static void handle(HintContext m,Supplier<NetworkEvent.Context> c){c.get().setPacketHandled(true);}
     }
     public static void sync(ServerPlayer player,boolean open){var state=ThreadPlayerState.get(player);var cards=ThreadDefinitions.INSTANCE.known(state).stream().map(d->card(d,state,player)).toList();CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new Sync(open,cards));}
     private static Card card(ThreadDefinition d,ThreadPlayerState s,ServerPlayer player){var doorway=d.doorway();return new Card(d.id(),d.conceptId(),d.title(),d.topic().id(),d.order(),d.aspect()==null?"":d.aspect().id().toString(),d.art().toString(),true,s.unread.contains(d.id()),s.discovered.contains(d.id()),d.event(),d.cause(),d.action(),ThreadRecipeReference.resolve(d.recipeItems(),player.server.getRecipeManager(),player.server.registryAccess()),doorway==null?"":doorway.type(),doorway==null?"":doorway.target(),s.generationCounts.getOrDefault(d.id(),0),s.firstGeneration.getOrDefault(d.id(),-1L),s.lastGeneration.getOrDefault(d.id(),-1L),s.discoveryOrder.getOrDefault(d.id(),0L),s.contexts.getOrDefault(d.id(),""));}

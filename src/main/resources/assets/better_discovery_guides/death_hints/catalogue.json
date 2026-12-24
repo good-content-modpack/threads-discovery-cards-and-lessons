@@ -5,7 +5,7 @@
       "id": "practice_dodge",
       "concept_id": "controls.pack_specific_actions",
       "pool": "survival",
-      "text": "Learn Vault and Dodge in the ParCool skill tree. Fast run into a low obstacle to vault, or press Dodge while moving. Practice on safe ground.",
+      "text": "Vault and Dodge are available from the start. Fast run into a low obstacle to vault, or press Dodge while moving. Practice on safe ground.",
       "contexts": [
         "combat",
         "projectile",

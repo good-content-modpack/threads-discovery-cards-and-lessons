@@ -182,6 +182,14 @@ dependencies {
     testImplementation("com.google.code.gson:gson:2.10.1")
 }
 
+// Retain the old advice catalogue and renderers for the existing test and visual fixtures only.
+tasks.withType<Jar>().configureEach {
+    exclude("assets/better_discovery_guides/death_hints/**")
+    for (name in listOf("DeathHint", "HintLifecycle", "PauseHintLayout")) {
+        exclude("com/bettercontent/betterdiscoveryguides/$name*.class")
+    }
+}
+
 tasks.named<Jar>("jar") {
     dependsOn(tasks.named("compileJava"))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

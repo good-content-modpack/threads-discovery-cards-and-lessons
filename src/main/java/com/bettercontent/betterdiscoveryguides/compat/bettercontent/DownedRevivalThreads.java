@@ -2,11 +2,10 @@ package com.bettercontent.betterdiscoveryguides.compat.bettercontent;
 
 import com.bettercontent.betterdeathsdoor.api.event.InjuryEvent;
 import com.bettercontent.betterdiscoveryguides.ThreadSignals;
-import com.bettercontent.betterdiscoveryguides.DeathHintEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** Committed injury outcomes and final-death advice; no entry-state discovery. */
+/** Committed injury outcomes; no entry-state discovery. */
 public final class DownedRevivalThreads {
     private DownedRevivalThreads() {}
     private static void emit(InjuryEvent event, String type, String value) {
@@ -28,8 +27,5 @@ public final class DownedRevivalThreads {
     }
     @SubscribeEvent public static void treated(InjuryEvent.Treated event) {
         if (event.healer().getUUID().equals(event.getEntity().getUUID())) emit(event,"injury_treatment","self");
-    }
-    @SubscribeEvent public static void died(InjuryEvent.FinalDeath event) {
-        if (event.getEntity() instanceof ServerPlayer player) DeathHintEvents.finalDeath(player,event.source());
     }
 }

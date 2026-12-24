@@ -42,8 +42,8 @@
       "order": 2,
       "art": "better_discovery_guides:textures/gui/threads/first_hand_axe.png",
       "event": "You have had a moment to get your bearings.",
-      "cause": "Break loose rocks for pebbles and twigs for sticks. One pebble, bone or piece of flint can give you both cutting edges.",
-      "action": "Hold the pebble, bone or flint and right-click stone or cobblestone until it splits. Pick up both shards and gather two sticks for handles.",
+      "cause": "Break loose rocks for pebbles and twigs for sticks. A knife and hand axe need two shards and two sticks in total.",
+      "action": "Right-click stone or cobblestone with a pebble, bone or flint. Each strike turns one piece into one shard. Pick up the shards.",
       "recipe_items": [{"recipe": "better_compat_fixes:flint_from_gravel"}],
       "discovery_routes": [
         {"id": "sharp_edge", "type": "onboarding_elapsed", "value": "active_30_seconds", "producer": "better-discovery-guides"}
@@ -117,8 +117,8 @@
       "order": 4,
       "art": "better_discovery_guides:textures/gui/threads/start_tinkers_tools.png",
       "event": "You made a Tinkers hand axe.",
-      "cause": "The axe starts the wood supply. A Part Builder and a Tinker Station turn that wood into your first durable mining tool.",
-      "action": "Make the stations. Build a pick head, a tool handle and a tool binding, then assemble the pickaxe.",
+      "cause": "Wood works for the handle and binding, not the pick head. Craft three gravel into two flint. Keep the flint whole.",
+      "action": "Use patterns in the Part Builder to make a flint pick head, wooden tool handle and wooden binding. Assemble the pickaxe at a Tinker Station.",
       "discovery_routes": [
         {
           "id": "start_tinkers_tools",
@@ -132,7 +132,7 @@
         "adapter_sources": [
           "mod_source/better-discovery-guides/src/main/java/com/bettercontent/betterdiscoveryguides/FirstUseCues.java"
         ],
-        "implementation": ["better-content-modpack/kubejs/data/kubejs/recipes/primitive", "better-content-modpack/mods/tinkers-construct.pw.toml"],
+        "implementation": ["better-content-modpack/kubejs/data/tconstruct/tinkering/materials/stats/wood.json", "mod_source/better-compat-fixes/src/main/resources/data/better_compat_fixes/recipes/flint_from_gravel.json", "better-content-modpack/mods/tinkers-construct.pw.toml"],
         "positive": "You made a Tinkers hand axe.",
         "negative": "A bystander, unrelated item or location, and duplicate same-generation delivery do not qualify.",
         "solo": "Requires no second player."

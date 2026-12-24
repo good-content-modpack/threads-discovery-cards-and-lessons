@@ -1,7 +1,6 @@
 package com.bettercontent.betterdiscoveryguides;
 
 import static com.bettercontent.gameplaynotices.BetterUiTheme.*;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -12,14 +11,11 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import java.util.Map;
-import java.util.Random;
-import java.util.UUID;
 
 @Mod.EventBusSubscriber(modid = LearningSurfaces.MOD_ID, value = Dist.CLIENT)
 public final class DeathHintClient {
@@ -40,25 +36,6 @@ public final class DeathHintClient {
         Map.entry("world.overworld_rat_ecology", "world_overworld_rat_ecology"),
         Map.entry("world.better_bumblezone_crops", "world_bumblezone_cultivars")
     );
-    private static final Random RANDOM = new Random();
-    private static HintLifecycle lifecycle;
-
-    private static HintLifecycle lifecycle() {
-        if (lifecycle == null) lifecycle = new HintLifecycle(DeathHintStore.load("death"),DeathHintStore.load("pause"),DeathHintStore.load("menu"));
-        return lifecycle;
-    }
-    public static void receive(UUID player, String context) {
-        var local = Minecraft.getInstance().player;
-        if (local != null && local.getUUID().equals(player) && lifecycle().death(context, Util.getMillis()))
-            DeathHintStore.save(lifecycle().state());
-    }
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        if (lifecycle != null) lifecycle.disconnect();
-        ContextHintClient.clear();
-    }
-    @SubscribeEvent public static void clone(ClientPlayerNetworkEvent.Clone event) {
-        if (lifecycle != null) lifecycle.respawn();
-    }
     /** Only the isolated visual fixture supplies a hint for recap layout checks. */
     interface RecapPreview { DeathHint hint(); }
 
@@ -73,14 +50,7 @@ public final class DeathHintClient {
         var screen = event.getScreen();
         if (screen instanceof RecapPreview preview) {
             renderHint(event.getGuiGraphics(), screen, preview.hint());
-            return;
         }
-        if (!(screen instanceof TitleScreen)) return;
-        String surface = "menu";
-        var before = lifecycle().state(surface);
-        var selected = lifecycle().menuTip(DeathHints.INSTANCE.all(), id -> ModList.get().isLoaded(id), RANDOM);
-        if (selected != null && renderHint(event.getGuiGraphics(), screen, selected.hint())) lifecycle().displayed(selected, surface);
-        if (!before.equals(lifecycle().state(surface))) DeathHintStore.save(surface,lifecycle().state(surface));
     }
 
     private static final class InjuryLayout {
