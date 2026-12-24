@@ -59,7 +59,7 @@ class ProviderBootstrapTest(unittest.TestCase):
         source = {**self.provider, 'sourceCommit': 'b' * 40}
         for remote in ('', 'other/repo', 'good-content-modpack/../repo', 'good-content-modpack/new-name'):
             with self.subTest(remote=remote):
-                path.write_text(json.dumps({'schema': 'bc.better_discovery_guides_ci_providers.v1',
+                path.write_text(json.dumps({'schema': 'bc.threads_ci_providers.v1',
                                             'baselineCommit': 'a' * 40, 'providers': [{**source, 'github': remote}]}))
                 if remote == 'good-content-modpack/new-name':
                     _, ordered = bootstrap.plan(path)
@@ -71,7 +71,7 @@ class ProviderBootstrapTest(unittest.TestCase):
 
     def test_dependency_cycle_is_rejected(self):
         path = self.root / 'pins.json'
-        path.write_text(json.dumps({'schema': 'bc.better_discovery_guides_ci_providers.v1', 'baselineCommit': 'a' * 40,
+        path.write_text(json.dumps({'schema': 'bc.threads_ci_providers.v1', 'baselineCommit': 'a' * 40,
                                     'providers': [{**self.provider, 'dependsOn': ['example']}]}))
         with self.assertRaisesRegex(ValueError, 'dependency cycle'):
             bootstrap.plan(path)

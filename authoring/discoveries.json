@@ -1,14 +1,14 @@
 {
-  "schema": "bc.better_discovery_guides.authoring.v1",
+  "schema": "bc.threads.authoring.v1",
   "cards": [
     {
       "id": "choose_return_point",
       "concept_id": "world.choose_return_point",
-      "owner": "better-spawns",
+      "owner": "scout-your-spawn",
       "title": "Choose Your Return Point",
       "topic": "world",
       "order": 1,
-      "art": "better_discovery_guides:textures/gui/threads/choose_return_point.png",
+      "art": "threads:textures/gui/threads/choose_return_point.png",
       "event": "You arrived at the starting world as a spectator.",
       "cause": "Spectator is your preview. The first return point you choose is the one that sticks - later beds will not move it.",
       "action": "Scout the area and confirm a safe place to return to.",
@@ -17,15 +17,15 @@
           "id": "choose_return_point",
           "type": "first_spectator_spawn",
           "value": "entered",
-          "producer": "better-spawns"
+          "producer": "scout-your-spawn"
         }
       ],
       "scene": "A quiet high view over three possible camp sites, one marked by a small warm beacon; no character silhouettes or interface.",
       "evidence": {
         "adapter_sources": [
-          "mod_source/better-discovery-guides/src/main/java/com/bettercontent/betterdiscoveryguides/FirstUseCues.java"
+          "mod_source/threads-discovery-cards-and-lessons/src/main/java/com/goodcontent/threads/FirstUseCues.java"
         ],
-        "implementation": ["mod_source/better-spawns/src/main/kotlin/com/bettercontent/betterspawns/network/FinalizeSelectionPacket.kt", "mod_source/better-spawns/src/main/kotlin/com/bettercontent/betterspawns/respawn/PersonalRespawnEvents.kt"],
+        "implementation": ["mod_source/scout-your-spawn/src/main/kotlin/com/goodcontent/scoutyourspawn/network/FinalizeSelectionPacket.kt", "mod_source/scout-your-spawn/src/main/kotlin/com/goodcontent/scoutyourspawn/respawn/PersonalRespawnEvents.kt"],
         "positive": "You arrived at the starting world as a spectator.",
         "negative": "A bystander, unrelated item or location, and duplicate same-generation delivery do not qualify.",
         "solo": "Requires no second player."
@@ -35,23 +35,23 @@
     {
       "id": "sharp_edge",
       "concept_id": "world.sharp_edge",
-      "owner": "better-discovery-guides",
+      "owner": "threads-discovery-cards-and-lessons",
       "title": "A Sharp Edge",
       "short_title": "A Sharp Edge",
       "topic": "world",
       "order": 2,
-      "art": "better_discovery_guides:textures/gui/threads/first_hand_axe.png",
+      "art": "threads:textures/gui/threads/first_hand_axe.png",
       "event": "You have had a moment to get your bearings.",
       "cause": "Break loose rocks for pebbles and twigs for sticks. A knife and hand axe need two shards and two sticks in total.",
       "action": "Right-click stone or cobblestone with a pebble, bone or flint. Each strike turns one piece into one shard. Pick up the shards.",
-      "recipe_items": [{"recipe": "better_compat_fixes:flint_from_gravel"}],
+      "recipe_items": [{"recipe": "cross_mod_fixes:flint_from_gravel"}],
       "discovery_routes": [
-        {"id": "sharp_edge", "type": "onboarding_elapsed", "value": "active_30_seconds", "producer": "better-discovery-guides"}
+        {"id": "sharp_edge", "type": "onboarding_elapsed", "value": "active_30_seconds", "producer": "threads-discovery-cards-and-lessons"}
       ],
       "scene": "Reuse the reviewed first axe art pending a dedicated knapping illustration.",
       "evidence": {
-        "adapter_sources": ["mod_source/better-discovery-guides/src/main/java/com/bettercontent/betterdiscoveryguides/FirstUseCues.java"],
-        "implementation": ["mod_source/better-compat-fixes/src/main/java/com/bettercontent/bettercompatfixes/tconstruct/TypedKnapping.java"],
+        "adapter_sources": ["mod_source/threads-discovery-cards-and-lessons/src/main/java/com/goodcontent/threads/FirstUseCues.java"],
+        "implementation": ["mod_source/cross-mod-fixes-and-tweaks/src/main/java/com/goodcontent/crossmodfixes/tconstruct/TypedKnapping.java"],
         "positive": "You spent 600 connected, non-spectator player ticks in the world.",
         "negative": "Spectator time and duplicate delivery do not count.",
         "solo": "Requires no second player."
@@ -60,11 +60,11 @@
     {
       "id": "first_hand_axe",
       "concept_id": "world.first_hand_axe",
-      "owner": "better-discovery-guides",
+      "owner": "threads-discovery-cards-and-lessons",
       "title": "Make a First Hand Axe",
       "topic": "world",
       "order": 3,
-      "art": "better_discovery_guides:textures/gui/threads/first_hand_axe.png",
+      "art": "threads:textures/gui/threads/first_hand_axe.png",
       "event": "You picked up a sharp shard.",
       "cause": "The shard sets your tool's material. Craft one with a stick or twig for a butcher knife. Cut grass with it and craft four straw into canvas.",
       "action": "Underground, four hanging roots also make canvas without a knife. Combine canvas, a shard and a stick or twig for a hand axe. Use it to gather wood.",
@@ -73,15 +73,15 @@
           "id": "first_hand_axe",
           "type": "knapped_shard_acquired",
           "value": "first",
-          "producer": "better-discovery-guides"
+          "producer": "threads-discovery-cards-and-lessons"
         }
       ],
       "scene": "A chipped stone hand axe with a broad woven canvas binding. Show a folded canvas swatch and loose rocks, not cord or rope.",
       "evidence": {
         "adapter_sources": [
-          "mod_source/better-discovery-guides/src/main/java/com/bettercontent/betterdiscoveryguides/FirstUseCues.java"
+          "mod_source/threads-discovery-cards-and-lessons/src/main/java/com/goodcontent/threads/FirstUseCues.java"
         ],
-        "implementation": ["better-content-modpack/kubejs/data/kubejs/recipes/primitive"],
+        "implementation": ["good-content-modpack/kubejs/data/kubejs/recipes/primitive"],
         "positive": "You acquired a stone, flint or bone shard.",
         "negative": "Raw materials, another player's inventory and repeat acquisitions do not qualify.",
         "solo": "Requires no second player."
@@ -111,11 +111,11 @@
     {
       "id": "start_tinkers_tools",
       "concept_id": "world.start_tinkers_tools",
-      "owner": "better-discovery-guides",
+      "owner": "threads-discovery-cards-and-lessons",
       "title": "Start With Tinkers Tools",
       "topic": "world",
       "order": 4,
-      "art": "better_discovery_guides:textures/gui/threads/start_tinkers_tools.png",
+      "art": "threads:textures/gui/threads/start_tinkers_tools.png",
       "event": "You made a Tinkers hand axe.",
       "cause": "Wood works for the handle and binding, not the pick head. Craft three gravel into two flint. Keep the flint whole.",
       "action": "Use patterns in the Part Builder to make a flint pick head, wooden tool handle and wooden binding. Assemble the pickaxe at a Tinker Station.",
@@ -124,15 +124,15 @@
           "id": "start_tinkers_tools",
           "type": "first_hand_axe_crafted",
           "value": "completed",
-          "producer": "better-discovery-guides"
+          "producer": "threads-discovery-cards-and-lessons"
         }
       ],
       "scene": "Three distinct parts on the workbench: a pick head, a tool handle and a square tool binding.",
       "evidence": {
         "adapter_sources": [
-          "mod_source/better-discovery-guides/src/main/java/com/bettercontent/betterdiscoveryguides/FirstUseCues.java"
+          "mod_source/threads-discovery-cards-and-lessons/src/main/java/com/goodcontent/threads/FirstUseCues.java"
         ],
-        "implementation": ["better-content-modpack/kubejs/data/tconstruct/tinkering/materials/stats/wood.json", "mod_source/better-compat-fixes/src/main/resources/data/better_compat_fixes/recipes/flint_from_gravel.json", "better-content-modpack/mods/tinkers-construct.pw.toml"],
+        "implementation": ["good-content-modpack/kubejs/data/tconstruct/tinkering/materials/stats/wood.json", "mod_source/cross-mod-fixes-and-tweaks/src/main/resources/data/cross_mod_fixes/recipes/flint_from_gravel.json", "good-content-modpack/mods/tinkers-construct.pw.toml"],
         "positive": "You made a Tinkers hand axe.",
         "negative": "A bystander, unrelated item or location, and duplicate same-generation delivery do not qualify.",
         "solo": "Requires no second player."
@@ -146,11 +146,11 @@
     {
       "id": "make_backpack",
       "concept_id": "world.make_backpack",
-      "owner": "better-discovery-guides",
+      "owner": "threads-discovery-cards-and-lessons",
       "title": "Make a Backpack",
       "topic": "world",
       "order": 5,
-      "art": "better_discovery_guides:textures/gui/threads/make_backpack.png",
+      "art": "threads:textures/gui/threads/make_backpack.png",
       "event": "You made a crafting table.",
       "cause": "The table gives you room to craft a backpack. Portable storage keeps a trip from ending at your first full inventory.",
       "action": "Gather straw by cutting grass with a primitive knife, then inspect the backpack below in EMI.",
@@ -159,15 +159,15 @@
           "id": "make_backpack",
           "type": "crafting_table_crafted",
           "value": "first",
-          "producer": "better-discovery-guides"
+          "producer": "threads-discovery-cards-and-lessons"
         }
       ],
       "scene": "A knife among cut grass, straw woven into canvas and string, and a simple backpack on a parchment workbench.",
       "evidence": {
         "adapter_sources": [
-          "mod_source/better-discovery-guides/src/main/java/com/bettercontent/betterdiscoveryguides/FirstUseCues.java"
+          "mod_source/threads-discovery-cards-and-lessons/src/main/java/com/goodcontent/threads/FirstUseCues.java"
         ],
-        "implementation": ["better-content-modpack/kubejs/server_scripts/progression/00_primitive_workshop.js"],
+        "implementation": ["good-content-modpack/kubejs/server_scripts/progression/00_primitive_workshop.js"],
         "positive": "The player successfully crafted a minecraft:crafting_table.",
         "negative": "Straw acquisition, table possession, pickup, placement, opening, and another player's craft do not qualify.",
         "solo": "Requires no second player."
@@ -180,11 +180,11 @@
     {
       "id": "transplanted_cultivar",
       "concept_id": "world.transplanted_cultivar",
-      "owner": "better-bumblezone-crops",
+      "owner": "the-bumblezone-seed-nurseries",
       "title": "Cultivars Can Grow Abroad",
       "topic": "world",
       "order": 10,
-      "art": "better_discovery_guides:textures/gui/threads/transplanted_cultivar.png",
+      "art": "threads:textures/gui/threads/transplanted_cultivar.png",
       "event": "Your imported cultivar produced a harvest in the Overworld.",
       "cause": "Bumblezone planting stock can bear food here. Outside its home dimension, a mature crop can return at most one seed from a sourced planting; crops harvested without breaking the plant return none.",
       "action": "Bring extra planting stock from the Bumblezone to expand your field.",
@@ -193,15 +193,15 @@
           "id": "transplanted_cultivar",
           "type": "cultivar_harvest",
           "value": "overworld",
-          "producer": "better-bumblezone-crops"
+          "producer": "the-bumblezone-seed-nurseries"
         }
       ],
       "scene": "A living honeycomb nursery seed pod beside a flourishing alien food plant in ordinary dark farmland under open sky.",
       "evidence": {
         "adapter_sources": [
-          "mod_source/better-discovery-guides/src/main/java/com/bettercontent/betterdiscoveryguides/compat/bettercontent/CultivarThreads.java"
+          "mod_source/threads-discovery-cards-and-lessons/src/main/java/com/goodcontent/threads/compat/goodcontent/CultivarThreads.java"
         ],
-        "implementation": ["mod_source/better-bumblezone-crops/src/main/java/com/bettercontent/betterbumblezonecrops/CultivarLootModifier.java"],
+        "implementation": ["mod_source/the-bumblezone-seed-nurseries/src/main/java/com/goodcontent/seednurseries/CultivarLootModifier.java"],
         "positive": "Your imported cultivar produced a harvest in the Overworld.",
         "negative": "A recipe preview, setup, nearby observer, unrelated output, or duplicate same-generation event does not qualify.",
         "solo": "Requires no second player."
@@ -215,7 +215,7 @@
       "title": "Maintain a Tinkers Tool",
       "topic": "materials",
       "order": 23,
-      "art": "better_discovery_guides:textures/gui/threads/maintain_tinkers_tool.png",
+      "art": "threads:textures/gui/threads/maintain_tinkers_tool.png",
       "event": "One of your Tinkers items has 20% durability or less.",
       "cause": "A worn Tinkers tool is repaired, not replaced - it keeps its parts and its history.",
       "action": "For a tool, check its repair material and restore it before the next expedition.",
@@ -230,9 +230,9 @@
       "scene": "A chipped Tinkers pickaxe beside matching repair material and a quiet workshop bench, with the restored edge suggested in reflection.",
       "evidence": {
         "adapter_sources": [
-          "mod_source/better-discovery-guides/src/main/java/com/bettercontent/betterdiscoveryguides/FirstUseCues.java"
+          "mod_source/threads-discovery-cards-and-lessons/src/main/java/com/goodcontent/threads/FirstUseCues.java"
         ],
-        "implementation": ["better-content-modpack/mods/tinkers-construct.pw.toml"],
+        "implementation": ["good-content-modpack/mods/tinkers-construct.pw.toml"],
         "positive": "One of your Tinkers items has 20% durability or less.",
         "negative": "A bystander, unrelated item or location, and duplicate same-generation delivery do not qualify.",
         "solo": "Requires no second player."
@@ -242,11 +242,11 @@
     {
       "id": "find_dimensional_font",
       "concept_id": "travel.find_dimensional_font",
-      "owner": "better-discovery-guides",
+      "owner": "threads-discovery-cards-and-lessons",
       "title": "Find a Dimensional Font",
       "topic": "travel",
       "order": 44,
-      "art": "better_discovery_guides:textures/gui/threads/find_dimensional_font.png",
+      "art": "threads:textures/gui/threads/find_dimensional_font.png",
       "event": "You have a Tinkers pickaxe.",
       "cause": "Dimensional Fonts open trips to other realms. Some traders offer maps to known Fonts.",
       "action": "Ask traders about Font maps and prepare for your first departure.",
@@ -255,14 +255,14 @@
           "id": "find_dimensional_font",
           "type": "first_tinkers_tool",
           "value": "assembled",
-          "producer": "better-discovery-guides"
+          "producer": "threads-discovery-cards-and-lessons"
         }
       ],
       "scene": "A folded survey map and pick overlook a radial court. At its center is a low square Dimensional Font basin with a broad base, projecting rim and flat turquoise charge; no standing portal.",
       "evidence": {
-        "implementation": ["mod_source/better-dimension-fonts/src/main/kotlin/com/bettercontent/betterdimensionfonts/trade/DimensionalFontMapTrades.kt"],
+        "implementation": ["mod_source/timed-dimensional-expeditions/src/main/kotlin/com/goodcontent/timedexpeditions/trade/DimensionalFontMapTrades.kt"],
         "adapter_sources": [
-          "mod_source/better-discovery-guides/src/main/java/com/bettercontent/betterdiscoveryguides/FirstUseCues.java"
+          "mod_source/threads-discovery-cards-and-lessons/src/main/java/com/goodcontent/threads/FirstUseCues.java"
         ],
         "positive": "FirstUseCues inspected a tconstruct:pickaxe in the player's possession; crafting it personally is not required.",
         "negative": "A bystander, unrelated item or location, and duplicate same-generation delivery do not qualify.",

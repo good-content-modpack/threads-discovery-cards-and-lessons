@@ -10,11 +10,11 @@ plugins {
 }
 
 mixin {
-    add(sourceSets.main.get(), "better_discovery_guides.refmap.json")
-    config("better_discovery_guides.mixins.json")
+    add(sourceSets.main.get(), "threads.refmap.json")
+    config("threads.mixins.json")
 }
 
-group = "com.bettercontent"
+group = "com.goodcontent"
 version = property("mod_version") as String
 base {
     archivesName.set(property("artifact_name") as String)
@@ -57,7 +57,7 @@ minecraft {
         val baseClient = create("client")
         create("learningVisual") {
             parent(baseClient)
-            args("--mixin", "better_discovery_guides.visual.mixins.json")
+            args("--mixin", "threads.visual.mixins.json")
             workingDirectory(project.file("build/learning-visual"))
             args("--width", "1280", "--height", providers.gradleProperty("learningVisualHeight").orElse("720").get())
             mods { getByName(property("mod_id") as String).source(learningVisual) }
@@ -86,7 +86,7 @@ fun betterContentJar(repository: String, artifact: String): java.io.File {
 }
 
 repositories {
-    flatDir { dirs("../better-deaths-door/build/libs") }
+    flatDir { dirs("../deaths-door-injuries-and-treatment/build/libs") }
     maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
     maven("https://maven.minecraftforge.net")
     maven("https://harleyoconnor.com/maven")
@@ -99,35 +99,35 @@ repositories {
 }
 
 val betterContentApiJars = files(
-    betterContentJar("better-deaths-door", "better-deaths-door-1.0.0.jar"),
-    betterContentJar("better-pillager-campaigns", "better-pillager-campaigns-0.5.4.jar"),
-    betterContentJar("better-world-management", "better-world-management-0.1.0.jar"),
-    betterContentJar("better-dimension-fonts", "better-dimension-fonts-1.0.0.jar"),
-    betterContentJar("better-rpg-progression", "better-rpg-progression-1.0.1.jar"),
-    betterContentJar("better-magic-chunk-anchors", "better-magic-chunk-anchors-0.1.0.jar"),
-    betterContentJar("better-spirit-commerce", "better-spirit-commerce-1.0.1.jar"),
-    betterContentJar("better-industrial-heat", "better-industrial-heat-0.1.0.jar"),
-    betterContentJar("better-drinking-water", "better-drinking-water-1.1.0.jar"),
-    betterContentJar("better-compat-fixes", "better-compat-fixes-0.1.9.jar"),
-    betterContentJar("better-player-traces", "better-player-traces-0.1.0.jar"),
-    betterContentJar("better-survival-physiology", "better-survival-physiology-0.1.1.jar"),
-    betterContentJar("better-ore-geology", "better-ore-geology-0.3.0.jar"),
-    betterContentJar("better-cave-encounters", "better-cave-encounters-0.2.1.jar"),
-    betterContentJar("better-bumblezone-crops", "better-bumblezone-crops-0.1.0.jar"),
-    betterContentJar("better-tinkers-loot-affixes", "better-tinkers-loot-affixes-1.0.0.jar"),
-    betterContentJar("better-create-kinetic-loss", "better-create-kinetic-loss-0.1.0.jar"),
-    betterContentJar("better-create-train-fuel", "better-create-train-fuel-0.1.0.jar"),
-    betterContentJar("better-rail-beetle", "better-rail-beetle-0.1.0.jar"),
-    betterContentJar("better-oc2r-create-controls", "better-oc2r-create-controls-0.1.0.jar"),
-    betterContentJar("better-oc2r-wireless-messaging", "better-oc2r-wireless-messaging-1.0.0.jar")
+    betterContentJar("deaths-door-injuries-and-treatment", "deaths-door-injuries-and-treatment-1.0.0.jar"),
+    betterContentJar("pillager-scouts-and-hunting-parties", "pillager-scouts-and-hunting-parties-0.5.4.jar"),
+    betterContentJar("lineage-world-succession-and-inheritance", "lineage-world-succession-and-inheritance-0.1.0.jar"),
+    betterContentJar("timed-dimensional-expeditions", "timed-dimensional-expeditions-1.0.0.jar"),
+    betterContentJar("per-life-rpg-stats", "per-life-rpg-stats-1.0.1.jar"),
+    betterContentJar("powered-chunk-loaders", "powered-chunk-loaders-0.1.0.jar"),
+    betterContentJar("malum-spirit-shard-trading", "malum-spirit-shard-trading-1.0.1.jar"),
+    betterContentJar("create-heat-pipes-and-coolant-loops", "create-heat-pipes-and-coolant-loops-0.1.0.jar"),
+    betterContentJar("thirst-was-taken-water-collection-and-purification", "thirst-was-taken-water-collection-and-purification-1.1.0.jar"),
+    betterContentJar("cross-mod-fixes-and-tweaks", "cross-mod-fixes-and-tweaks-0.1.9.jar"),
+    betterContentJar("player-footprints-and-death-echoes", "player-footprints-and-death-echoes-0.1.0.jar"),
+    betterContentJar("diet-nutrition-and-metabolism", "diet-nutrition-and-metabolism-0.1.1.jar"),
+    betterContentJar("ore-deposits-and-surface-samples", "ore-deposits-and-surface-samples-0.3.0.jar"),
+    betterContentJar("depth-scaled-cave-encounters", "depth-scaled-cave-encounters-0.2.1.jar"),
+    betterContentJar("the-bumblezone-seed-nurseries", "the-bumblezone-seed-nurseries-0.1.0.jar"),
+    betterContentJar("tinkers-construct-part-affixes-and-reforging", "tinkers-construct-part-affixes-and-reforging-1.0.0.jar"),
+    betterContentJar("create-transmission-losses", "create-transmission-losses-0.1.0.jar"),
+    betterContentJar("create-speed-based-train-fuel-use", "create-speed-based-train-fuel-use-0.1.0.jar"),
+    betterContentJar("rail-beetle-automatic-track-layer", "rail-beetle-automatic-track-layer-0.1.0.jar"),
+    betterContentJar("oc2r-create-machine-controls", "oc2r-create-machine-controls-0.1.0.jar"),
+    betterContentJar("oc2r-wireless-cards-and-relays", "oc2r-wireless-cards-and-relays-1.0.0.jar")
 )
 
 dependencies {
     minecraft("net.minecraftforge:forge:${property("minecraft_version")}-${property("forge_version")}")
-    implementation(files(betterContentJar("better-gameplay-notices", "better-gameplay-notices-1.0.1.jar")))
-    add(learningVisual.compileOnlyConfigurationName, files(betterContentJar("better-deaths-door", "better-deaths-door-1.0.0.jar")))
+    implementation(files(betterContentJar("hud-notification-library", "hud-notification-library-1.0.1.jar")))
+    add(learningVisual.compileOnlyConfigurationName, files(betterContentJar("deaths-door-injuries-and-treatment", "deaths-door-injuries-and-treatment-1.0.0.jar")))
     if (providers.gradleProperty("combinedDeathVisual").map(String::toBoolean).getOrElse(false)) {
-        add(learningVisual.runtimeOnlyConfigurationName, fg.deobf("com.bettercontent:better-deaths-door:1.0.0"))
+        add(learningVisual.runtimeOnlyConfigurationName, fg.deobf("com.goodcontent:deaths-door-injuries-and-treatment:1.0.0"))
     }
     compileOnly(betterContentApiJars)
     testCompileOnly(betterContentApiJars)
@@ -184,9 +184,9 @@ dependencies {
 
 // Retain the old advice catalogue and renderers for the existing test and visual fixtures only.
 tasks.withType<Jar>().configureEach {
-    exclude("assets/better_discovery_guides/death_hints/**")
+    exclude("assets/threads/death_hints/**")
     for (name in listOf("DeathHint", "HintLifecycle", "PauseHintLayout")) {
-        exclude("com/bettercontent/betterdiscoveryguides/$name*.class")
+        exclude("com/goodcontent/threads/$name*.class")
     }
 }
 
@@ -194,7 +194,7 @@ tasks.named<Jar>("jar") {
     dependsOn(tasks.named("compileJava"))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from(layout.buildDirectory.file("tmp/compileJava/compileJava-refmap.json")) {
-        rename { "better_discovery_guides.refmap.json" }
+        rename { "threads.refmap.json" }
     }
     finalizedBy("reobfJar")
 }
@@ -234,7 +234,7 @@ tasks.named<JavaCompile>("compileJava") {
 }
 
 tasks.test {
-    doFirst { systemProperty("better_discovery_guides.optionalCompileClasspath", configurations.compileClasspath.get().asPath) }
+    doFirst { systemProperty("threads.optionalCompileClasspath", configurations.compileClasspath.get().asPath) }
     useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
 }
@@ -301,8 +301,8 @@ val verifyRuntimeJar by tasks.registering {
 
     doLast {
         ZipFile(runtimeJar.get().asFile).use { zip ->
-            val refmap = zip.getEntry("better_discovery_guides.refmap.json")
-                ?: throw GradleException("Runtime JAR is missing better_discovery_guides.refmap.json")
+            val refmap = zip.getEntry("threads.refmap.json")
+                ?: throw GradleException("Runtime JAR is missing threads.refmap.json")
             val refmapText = zip.getInputStream(refmap).bufferedReader().use { it.readText() }
             check(refmapText.contains("LevelLoadingScreenAccessor") &&
                 refmapText.contains("\"progressListener\": \"f_96138_")) {

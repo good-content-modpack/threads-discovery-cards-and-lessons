@@ -1,44 +1,44 @@
 {
-  "schema": "bc.better_discovery_guides_ci_providers.v1",
+  "schema": "bc.threads_ci_providers.v1",
   "baselineCommit": "7daccf81465d0803824831f014d695419c6e7696",
   "providers": [
     {
-      "repository": "better-magic-chunk-anchors",
+      "repository": "powered-chunk-loaders",
       "github": "good-content-modpack/powered-chunk-loaders",
-      "modId": "better_magic_chunk_anchors",
-      "artifact": "better-magic-chunk-anchors-0.1.0.jar",
+      "modId": "powered_chunk_loaders",
+      "artifact": "powered-chunk-loaders-0.1.0.jar",
       "dependsOn": [],
       "sourceCommit": "22d5b642c8d4fa61f3655fd86a0cebdaa09c165c"
     },
     {
-      "repository": "better-dimension-fonts",
-      "modId": "better_dimension_fonts",
-      "artifact": "better-dimension-fonts-1.0.0.jar",
+      "repository": "timed-dimensional-expeditions",
+      "modId": "timed_expeditions",
+      "artifact": "timed-dimensional-expeditions-1.0.0.jar",
       "dependsOn": []
     },
     {
-      "repository": "better-spirit-commerce",
+      "repository": "malum-spirit-shard-trading",
       "github": "good-content-modpack/malum-spirit-shard-trading",
-      "modId": "better_spirit_commerce",
-      "artifact": "better-spirit-commerce-1.0.1.jar",
+      "modId": "spirit_shard_trading",
+      "artifact": "malum-spirit-shard-trading-1.0.1.jar",
       "dependsOn": [
-        "better-dimension-fonts"
+        "timed-dimensional-expeditions"
       ],
       "sourceCommit": "fe1b3892032b77a0cf0f49d0bf19c7b52616a2f3"
     },
     {
-      "repository": "better-survival-hud",
+      "repository": "auto-fading-survival-hud",
       "github": "good-content-modpack/auto-fading-survival-hud",
-      "modId": "better_survival_hud",
-      "artifact": "better-survival-hud-1.0.0.jar",
+      "modId": "auto_fading_survival_hud",
+      "artifact": "auto-fading-survival-hud-1.0.0.jar",
       "dependsOn": [],
       "sourceCommit": "d3822667f74883052f1521c2c03ec86d1c26311f"
     },
     {
-      "repository": "better-industrial-heat",
+      "repository": "create-heat-pipes-and-coolant-loops",
       "github": "good-content-modpack/heat-pipes-and-coolant-loops",
-      "modId": "better_industrial_heat",
-      "artifact": "better-industrial-heat-0.1.0.jar",
+      "modId": "heat_pipes",
+      "artifact": "create-heat-pipes-and-coolant-loops-0.1.0.jar",
       "dependsOn": [],
       "sourceCommit": "45ae6d21ff09fbf8519284f7ae0c9dbff69f6051"
     },
@@ -48,119 +48,119 @@
       "modId": "better_chemlib_hazards",
       "artifact": "better-chemlib-hazards-0.2.0.jar",
       "dependsOn": [
-        "better-industrial-heat"
+        "create-heat-pipes-and-coolant-loops"
       ],
       "sourceCommit": "74d1da3b123ffaea7c6af527dbde185e657819b7"
     },
     {
-      "repository": "better-compat-fixes",
+      "repository": "cross-mod-fixes-and-tweaks",
       "github": "good-content-modpack/cross-mod-fixes-and-tweaks",
-      "modId": "better_compat_fixes",
-      "artifact": "better-compat-fixes-0.1.8.jar",
+      "modId": "cross_mod_fixes",
+      "artifact": "cross-mod-fixes-and-tweaks-0.1.8.jar",
       "dependsOn": [
-        "better-survival-hud",
-        "better-industrial-heat",
+        "auto-fading-survival-hud",
+        "create-heat-pipes-and-coolant-loops",
         "better-chemlib-hazards"
       ],
       "sourceCommit": "65beec3dc2dd6bfa3dabf331761f22bf15e94ad1"
     },
     {
-      "repository": "better-bumblezone-crops",
+      "repository": "the-bumblezone-seed-nurseries",
       "github": "good-content-modpack/bumblezone-seed-nurseries",
-      "modId": "better_bumblezone_crops",
-      "artifact": "better-bumblezone-crops-0.1.0.jar",
+      "modId": "seed_nurseries",
+      "artifact": "the-bumblezone-seed-nurseries-0.1.0.jar",
       "dependsOn": [],
       "sourceCommit": "b09040ce5bb5552d9a044df9722a35b9dd1c864d"
     },
     {
-      "repository": "better-create-train-fuel",
+      "repository": "create-speed-based-train-fuel-use",
       "github": "good-content-modpack/create-speed-based-train-fuel-use",
-      "modId": "better_create_train_fuel",
-      "artifact": "better-create-train-fuel-0.1.0.jar",
+      "modId": "speed_based_train_fuel",
+      "artifact": "create-speed-based-train-fuel-use-0.1.0.jar",
       "dependsOn": [],
       "sourceCommit": "f7a8fd15ea64d0cfe362b552e75f1ddc99f865c4"
     },
     {
-      "repository": "better-create-kinetic-loss",
+      "repository": "create-transmission-losses",
       "github": "good-content-modpack/create-transmission-losses",
-      "modId": "better_create_kinetic_loss",
-      "artifact": "better-create-kinetic-loss-0.1.0.jar",
+      "modId": "transmission_losses",
+      "artifact": "create-transmission-losses-0.1.0.jar",
       "dependsOn": [],
       "sourceCommit": "620f0091b5bde9b321949a84fae36f4d599f188f"
     },
     {
-      "repository": "better-deaths-door",
+      "repository": "deaths-door-injuries-and-treatment",
       "github": "good-content-modpack/deaths-door-injuries-and-treatment",
-      "modId": "better_deaths_door",
-      "artifact": "better-deaths-door-1.0.0.jar",
+      "modId": "deaths_door",
+      "artifact": "deaths-door-injuries-and-treatment-1.0.0.jar",
       "dependsOn": [
-        "better-survival-hud"
+        "auto-fading-survival-hud"
       ],
       "sourceCommit": "25652f21a892da77adc0eece4c3bf752ef5d417a"
     },
     {
-      "repository": "better-cave-encounters",
+      "repository": "depth-scaled-cave-encounters",
       "github": "good-content-modpack/depth-scaled-cave-encounters",
-      "modId": "better_cave_encounters",
-      "artifact": "better-cave-encounters-0.2.1.jar",
+      "modId": "depth_scaled_cave_encounters",
+      "artifact": "depth-scaled-cave-encounters-0.2.1.jar",
       "dependsOn": [
-        "better-deaths-door"
+        "deaths-door-injuries-and-treatment"
       ],
       "sourceCommit": "4f4a784f0f0dcd125f5b85fbad4d9f036e950d9f"
     },
     {
-      "repository": "better-oc2r-create-controls",
+      "repository": "oc2r-create-machine-controls",
       "github": "good-content-modpack/oc2r-create-machine-controls",
-      "modId": "better_oc2r_create_controls",
-      "artifact": "better-oc2r-create-controls-0.1.0.jar",
+      "modId": "oc2r_machine_controls",
+      "artifact": "oc2r-create-machine-controls-0.1.0.jar",
       "dependsOn": [],
       "sourceCommit": "6f62a90c33f2bcc51e3cdf1c7b95f4c6e78c3f38"
     },
     {
-      "repository": "better-oc2r-wireless-messaging",
+      "repository": "oc2r-wireless-cards-and-relays",
       "github": "good-content-modpack/oc2r-wireless-cards-and-relays",
-      "modId": "better_oc2r_wireless_messaging",
-      "artifact": "better-oc2r-wireless-messaging-1.0.0.jar",
+      "modId": "oc2r_wireless",
+      "artifact": "oc2r-wireless-cards-and-relays-1.0.0.jar",
       "dependsOn": [],
       "sourceCommit": "34ab58840729c654c26f4ba0895d95ab6d5938f5"
     },
     {
-      "repository": "better-pillager-campaigns",
+      "repository": "pillager-scouts-and-hunting-parties",
       "github": "good-content-modpack/pillager-scouts-and-hunting-parties",
-      "modId": "better_pillager_campaigns",
-      "artifact": "better-pillager-campaigns-0.5.4.jar",
+      "modId": "pillager_scouts",
+      "artifact": "pillager-scouts-and-hunting-parties-0.5.4.jar",
       "dependsOn": [
-        "better-deaths-door"
+        "deaths-door-injuries-and-treatment"
       ],
       "sourceCommit": "d562e5b4ebdb893f44d348440e1af1da41faa655"
     },
     {
-      "repository": "better-player-traces",
-      "modId": "better_player_traces",
-      "artifact": "better-player-traces-0.1.0.jar",
+      "repository": "player-footprints-and-death-echoes",
+      "modId": "footprints_and_death_echoes",
+      "artifact": "player-footprints-and-death-echoes-0.1.0.jar",
       "dependsOn": [
-        "better-deaths-door"
+        "deaths-door-injuries-and-treatment"
       ]
     },
     {
-      "repository": "better-rail-beetle",
+      "repository": "rail-beetle-automatic-track-layer",
       "github": "good-content-modpack/rail-beetle-automatic-track-layer",
-      "modId": "better_rail_beetle",
-      "artifact": "better-rail-beetle-0.1.0.jar",
+      "modId": "rail_beetle",
+      "artifact": "rail-beetle-automatic-track-layer-0.1.0.jar",
       "dependsOn": [],
       "sourceCommit": "3883995fd01a8f3c3f8ec662de562ee2d7d24353"
     },
     {
-      "repository": "better-ore-geology",
-      "modId": "better_ore_geology",
-      "artifact": "better-ore-geology-0.2.0.jar",
+      "repository": "ore-deposits-and-surface-samples",
+      "modId": "ore_deposits",
+      "artifact": "ore-deposits-and-surface-samples-0.2.0.jar",
       "dependsOn": []
     },
     {
-      "repository": "better-rpg-progression",
+      "repository": "per-life-rpg-stats",
       "github": "good-content-modpack/per-life-rpg-stats",
-      "modId": "better_rpg_progression",
-      "artifact": "better-rpg-progression-1.0.1.jar",
+      "modId": "per_life_rpg_stats",
+      "artifact": "per-life-rpg-stats-1.0.1.jar",
       "dependsOn": [],
       "sourceCommit": "bf70974b82192e3f544f5bf9c778b64e8dfa86ee"
     },
@@ -171,32 +171,32 @@
       "dependsOn": []
     },
     {
-      "repository": "better-survival-physiology",
+      "repository": "diet-nutrition-and-metabolism",
       "github": "good-content-modpack/nutrition-and-metabolism",
-      "modId": "better_survival_physiology",
-      "artifact": "better-survival-physiology-0.1.1.jar",
+      "modId": "nutrition_and_metabolism",
+      "artifact": "diet-nutrition-and-metabolism-0.1.1.jar",
       "dependsOn": [],
       "sourceCommit": "81a4553b96d1d22e7cdf69fdea5e3b622efbc527"
     },
     {
-      "repository": "better-tinkers-loot-affixes",
+      "repository": "tinkers-construct-part-affixes-and-reforging",
       "github": "good-content-modpack/tinkers-part-affixes-and-reforging",
-      "modId": "better_tinkers_loot_affixes",
-      "artifact": "better-tinkers-loot-affixes-1.0.0.jar",
+      "modId": "part_affixes",
+      "artifact": "tinkers-construct-part-affixes-and-reforging-1.0.0.jar",
       "dependsOn": [],
       "sourceCommit": "7ac40017db96bfe6ff210a8730ef2f7eafe40c07"
     },
     {
-      "repository": "better-drinking-water",
-      "modId": "better_drinking_water",
-      "artifact": "better-drinking-water-1.1.0.jar",
+      "repository": "thirst-was-taken-water-collection-and-purification",
+      "modId": "water_collection",
+      "artifact": "thirst-was-taken-water-collection-and-purification-1.1.0.jar",
       "dependsOn": []
     },
     {
-      "repository": "better-world-management",
+      "repository": "lineage-world-succession-and-inheritance",
       "github": "good-content-modpack/lineage-world-succession-and-inheritance",
-      "modId": "better_world_management",
-      "artifact": "better-world-management-0.1.0.jar",
+      "modId": "lineage",
+      "artifact": "lineage-world-succession-and-inheritance-0.1.0.jar",
       "dependsOn": [],
       "sourceCommit": "25a155b054db77bd6e3d412e8386c1e6913a7b77"
     }

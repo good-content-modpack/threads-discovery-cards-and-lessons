@@ -1,0 +1,205 @@
+{
+  "schema": "bc.threads.cards.v4",
+  "threads": [
+    {
+      "id": "choose_return_point",
+      "concept_id": "world.choose_return_point",
+      "owner": "scout-your-spawn",
+      "title": "Choose Your Return Point",
+      "topic": "world",
+      "order": 1,
+      "art": "threads:textures/gui/threads/choose_return_point.png",
+      "event": "You arrived at the starting world as a spectator.",
+      "cause": "Spectator is your preview. The first return point you choose is the one that sticks - later beds will not move it.",
+      "action": "Scout the area and confirm a safe place to return to.",
+      "discovery_routes": [
+        {
+          "id": "choose_return_point",
+          "type": "first_spectator_spawn",
+          "value": "entered",
+          "producer": "scout-your-spawn"
+        }
+      ],
+      "short_title": "Return Point"
+    },
+    {
+      "id": "sharp_edge",
+      "concept_id": "world.sharp_edge",
+      "owner": "threads-discovery-cards-and-lessons",
+      "title": "A Sharp Edge",
+      "short_title": "A Sharp Edge",
+      "topic": "world",
+      "order": 2,
+      "art": "threads:textures/gui/threads/first_hand_axe.png",
+      "event": "You have had a moment to get your bearings.",
+      "cause": "Break loose rocks for pebbles and twigs for sticks. A knife and hand axe need two shards and two sticks in total.",
+      "action": "Right-click stone or cobblestone with a pebble, bone or flint. Each strike turns one piece into one shard. Pick up the shards.",
+      "recipe_items": [
+        {
+          "recipe": "cross_mod_fixes:flint_from_gravel"
+        }
+      ],
+      "discovery_routes": [
+        {
+          "id": "sharp_edge",
+          "type": "onboarding_elapsed",
+          "value": "active_30_seconds",
+          "producer": "threads-discovery-cards-and-lessons"
+        }
+      ]
+    },
+    {
+      "id": "first_hand_axe",
+      "concept_id": "world.first_hand_axe",
+      "owner": "threads-discovery-cards-and-lessons",
+      "title": "Make a First Hand Axe",
+      "topic": "world",
+      "order": 3,
+      "art": "threads:textures/gui/threads/first_hand_axe.png",
+      "event": "You picked up a sharp shard.",
+      "cause": "The shard sets your tool's material. Craft one with a stick or twig for a butcher knife. Cut grass with it and craft four straw into canvas.",
+      "action": "Underground, four hanging roots also make canvas without a knife. Combine canvas, a shard and a stick or twig for a hand axe. Use it to gather wood.",
+      "discovery_routes": [
+        {
+          "id": "first_hand_axe",
+          "type": "knapped_shard_acquired",
+          "value": "first",
+          "producer": "threads-discovery-cards-and-lessons"
+        }
+      ],
+      "short_title": "First Hand Axe",
+      "recipe_items": [
+        {
+          "recipe": "kubejs:primitive/rock_hand_axe"
+        },
+        {
+          "recipe": "kubejs:primitive/flint_hand_axe"
+        },
+        {
+          "recipe": "kubejs:primitive/bone_hand_axe"
+        },
+        {
+          "recipe": "kubejs:primitive/rock_butcher_knife"
+        },
+        {
+          "recipe": "kubejs:primitive/flint_butcher_knife"
+        },
+        {
+          "recipe": "kubejs:primitive/bone_butcher_knife"
+        }
+      ]
+    },
+    {
+      "id": "start_tinkers_tools",
+      "concept_id": "world.start_tinkers_tools",
+      "owner": "threads-discovery-cards-and-lessons",
+      "title": "Start With Tinkers Tools",
+      "topic": "world",
+      "order": 4,
+      "art": "threads:textures/gui/threads/start_tinkers_tools.png",
+      "event": "You made a Tinkers hand axe.",
+      "cause": "Wood works for the handle and binding, not the pick head. Craft three gravel into two flint. Keep the flint whole.",
+      "action": "Use patterns in the Part Builder to make a flint pick head, wooden tool handle and wooden binding. Assemble the pickaxe at a Tinker Station.",
+      "discovery_routes": [
+        {
+          "id": "start_tinkers_tools",
+          "type": "first_hand_axe_crafted",
+          "value": "completed",
+          "producer": "threads-discovery-cards-and-lessons"
+        }
+      ],
+      "short_title": "Tinkers Tools",
+      "recipe_items": [
+        "tconstruct:part_builder",
+        "tconstruct:tinker_station"
+      ]
+    },
+    {
+      "id": "make_backpack",
+      "concept_id": "world.make_backpack",
+      "owner": "threads-discovery-cards-and-lessons",
+      "title": "Make a Backpack",
+      "topic": "world",
+      "order": 5,
+      "art": "threads:textures/gui/threads/make_backpack.png",
+      "event": "You made a crafting table.",
+      "cause": "The table gives you room to craft a backpack. Portable storage keeps a trip from ending at your first full inventory.",
+      "action": "Gather straw by cutting grass with a primitive knife, then inspect the backpack below in EMI.",
+      "discovery_routes": [
+        {
+          "id": "make_backpack",
+          "type": "crafting_table_crafted",
+          "value": "first",
+          "producer": "threads-discovery-cards-and-lessons"
+        }
+      ],
+      "short_title": "Backpack",
+      "recipe_items": [
+        "sophisticatedbackpacks:backpack"
+      ]
+    },
+    {
+      "id": "transplanted_cultivar",
+      "concept_id": "world.transplanted_cultivar",
+      "owner": "the-bumblezone-seed-nurseries",
+      "title": "Cultivars Can Grow Abroad",
+      "topic": "world",
+      "order": 10,
+      "art": "threads:textures/gui/threads/transplanted_cultivar.png",
+      "event": "Your imported cultivar produced a harvest in the Overworld.",
+      "cause": "Bumblezone planting stock can bear food here. Outside its home dimension, a mature crop can return at most one seed from a sourced planting; crops harvested without breaking the plant return none.",
+      "action": "Bring extra planting stock from the Bumblezone to expand your field.",
+      "discovery_routes": [
+        {
+          "id": "transplanted_cultivar",
+          "type": "cultivar_harvest",
+          "value": "overworld",
+          "producer": "the-bumblezone-seed-nurseries"
+        }
+      ],
+      "short_title": "Foreign Cultivars"
+    },
+    {
+      "id": "maintain_tinkers_tool",
+      "concept_id": "materials.maintain_tinkers_tool",
+      "owner": "tconstruct",
+      "title": "Maintain a Tinkers Tool",
+      "topic": "materials",
+      "order": 23,
+      "art": "threads:textures/gui/threads/maintain_tinkers_tool.png",
+      "event": "One of your Tinkers items has 20% durability or less.",
+      "cause": "A worn Tinkers tool is repaired, not replaced - it keeps its parts and its history.",
+      "action": "For a tool, check its repair material and restore it before the next expedition.",
+      "discovery_routes": [
+        {
+          "id": "maintain_tinkers_tool",
+          "type": "tinkers_tool_low",
+          "value": "first",
+          "producer": "tconstruct"
+        }
+      ],
+      "short_title": "Tool Maintenance"
+    },
+    {
+      "id": "find_dimensional_font",
+      "concept_id": "travel.find_dimensional_font",
+      "owner": "threads-discovery-cards-and-lessons",
+      "title": "Find a Dimensional Font",
+      "topic": "travel",
+      "order": 44,
+      "art": "threads:textures/gui/threads/find_dimensional_font.png",
+      "event": "You have a Tinkers pickaxe.",
+      "cause": "Dimensional Fonts open trips to other realms. Some traders offer maps to known Fonts.",
+      "action": "Ask traders about Font maps and prepare for your first departure.",
+      "discovery_routes": [
+        {
+          "id": "find_dimensional_font",
+          "type": "first_tinkers_tool",
+          "value": "assembled",
+          "producer": "threads-discovery-cards-and-lessons"
+        }
+      ],
+      "short_title": "Dimensional Font"
+    }
+  ]
+}

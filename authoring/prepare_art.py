@@ -11,7 +11,7 @@ parser.add_argument('--check', action='store_true', help='check derivatives with
 parser.add_argument('--gui-only', action='store_true', help='leave item sprites and models alone')
 args = parser.parse_args()
 authoring = Path(__file__).resolve().parent
-assets = authoring.parent / 'src/main/resources/assets/better_discovery_guides'
+assets = authoring.parent / 'src/main/resources/assets/threads'
 gui = assets / 'textures/gui'
 masters = authoring / 'gui_masters'
 cards = json.loads((authoring / 'discoveries.json').read_text())['cards']
@@ -72,14 +72,14 @@ for card in cards:
         if args.review_bundle and (args.review_bundle / 'masters' / source.name).is_file():
             source = args.review_bundle / 'masters' / source.name
         prepare(source, assets / 'textures/item/thread_cards' / source.name, '-resize', '256x384!')
-        layer = 'better_discovery_guides:item/thread_cards/' + name
+        layer = 'threads:item/thread_cards/' + name
         model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': layer}}
         if not args.check:
             (assets / 'models/item/thread_cards' / (name + '.json')).write_text(json.dumps(model, indent=2) + '\n')
 if not args.gui_only and not args.check:
     model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'minecraft:item/paper', 'particle': 'minecraft:item/paper'},
-             'overrides': [{'predicate': {'better_discovery_guides:thread_index': c['order']},
-                            'model': 'better_discovery_guides:item/thread_cards/' + c['id']} for c in cards]}
+             'overrides': [{'predicate': {'threads:thread_index': c['order']},
+                            'model': 'threads:item/thread_cards/' + c['id']} for c in cards]}
     (assets / 'models/item/thread_facsimile.json').write_text(json.dumps(model, indent=2) + '\n')
 print(f'{"Checked" if args.check else "Prepared"} {len(menu_ids)} menu sketches, {len(briefs)} lessons, '
       f'{len(cards)} card portraits and {len(cards)} thumbnails.')

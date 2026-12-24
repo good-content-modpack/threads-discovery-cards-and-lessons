@@ -1,0 +1,204 @@
+{
+  "schema": "bc.threads.lessons.v1",
+  "briefs": [
+    {
+      "id": "threads",
+      "concept_id": "learning.threads",
+      "sources": ["mod_source/threads-discovery-cards-and-lessons/src/main/java/com/goodcontent/threads/ThreadClient.java", "mod_source/threads-discovery-cards-and-lessons/src/main/java/com/goodcontent/threads/LearningLibraryScreen.java"],
+      "owner": "threads-discovery-cards-and-lessons",
+      "category": "Discovery",
+      "headline": "Using Threads",
+      "body": "Press {threads} to open Threads, your journal of discoveries. The Lessons tab is available from the start, before you discover anything.",
+      "action": "Press your Threads key, then select Lessons.",
+      "art": "threads:textures/gui/loading_briefs/threads.png"
+    },
+    {
+      "id": "hud",
+      "concept_id": "survival.hud_visibility",
+      "sources": ["mod_source/auto-fading-survival-hud/src/main/java/com/goodcontent/autofadingsurvivalhud/client/hud/DynamicHudController.java"],
+      "owner": "auto-fading-survival-hud",
+      "category": "Awareness",
+      "headline": "Checking Survival Meters",
+      "body": "Your survival meters fade when they are stable and surface when they need you. Hold Sneak to bring all of them back and see where you stand.",
+      "action": "Hold Sneak and read your meters.",
+      "art": "threads:textures/gui/loading_briefs/hud.png"
+    },
+    {
+      "id": "water",
+      "concept_id": "world.water_made_safe",
+      "sources": ["good-content-modpack/config/thirst/common.toml", "mod_source/thirst-was-taken-water-collection-and-purification/src/main/java/com/goodcontent/watercollection/WaterBottleCurio.java", "mod_source/thirst-was-taken-water-collection-and-purification/src/main/java/com/goodcontent/watercollection/SnowMeltHandler.java"],
+      "owner": "thirst-was-taken-water-collection-and-purification",
+      "category": "Hydration",
+      "headline": "Drinking Safe Water",
+      "body": "Fill a glass bottle or terracotta bowl with water. Smelt it in a furnace and check for purity 3. Rain and melted snow are not always safe.",
+      "action": "Equip purified water in the Curios drinks slot to drink automatically.",
+      "art": "threads:textures/gui/loading_briefs/water.png"
+    },
+    {
+      "id": "nutrition",
+      "concept_id": "survival.hunger_and_nutrition",
+      "sources": ["mod_source/diet-nutrition-and-metabolism/src/main/java/com/goodcontent/nutritionandmetabolism/nutrition/NativeDietRoster.java", "mod_source/diet-nutrition-and-metabolism/src/main/java/com/goodcontent/nutritionandmetabolism/nutrition/ServingVectors.java"],
+      "owner": "diet-nutrition-and-metabolism",
+      "category": "Nutrition",
+      "headline": "Balancing Nutrition",
+      "body": "Hunger and nutrition are separate. Balance Protein, Fruit, Grains, Vegetables and Dairy. Bread supplies Grains, apples supply Fruit, and milk supplies Dairy.",
+      "action": "Open nutrition and look at your lowest group.",
+      "art": "threads:textures/gui/loading_briefs/nutrition.png"
+    },
+    {
+      "id": "variety",
+      "concept_id": "survival.food_variety",
+      "sources": ["good-content-modpack/defaultconfigs/solcarrot-server.toml"],
+      "owner": "solcarrot",
+      "category": "Health",
+      "headline": "Increasing Maximum Health",
+      "body": "A new qualifying food counts toward your next variety milestone. Reaching a milestone adds a heart; eating the same food again does not advance the count.",
+      "action": "Try a food you have never eaten.",
+      "art": "threads:textures/gui/loading_briefs/variety.png"
+    },
+    {
+      "id": "metabolism",
+      "concept_id": "survival.metabolic_load",
+      "sources": ["mod_source/diet-nutrition-and-metabolism/src/main/java/com/goodcontent/nutritionandmetabolism/metabolism/MetabolicMath.java", "mod_source/diet-nutrition-and-metabolism/src/main/java/com/goodcontent/nutritionandmetabolism/nutrition/NutritionDrain.java"],
+      "owner": "diet-nutrition-and-metabolism",
+      "category": "Metabolism",
+      "headline": "Sugar and Alcohol",
+      "body": "Sugar temporarily amplifies food benefits and Alcohol penalties. It also makes hunger and nutrients drain faster. Spice costs health and briefly boosts mining and movement.",
+      "action": "Check the food tooltip before a long trip.",
+      "art": "threads:textures/gui/loading_briefs/metabolism.png"
+    },
+    {
+      "id": "temperature",
+      "concept_id": "world.body_has_weather",
+      "sources": ["good-content-modpack/config/coldsweat/world.toml", "good-content-modpack/config/coldsweat/item.toml", "mod_source/create-heat-pipes-and-coolant-loops/src/main/kotlin/com/goodcontent/heatpipes/food/FoodEffects.kt"],
+      "owner": "cold-sweat",
+      "category": "Climate",
+      "headline": "Managing Body Temperature",
+      "body": "Your body temperature is not the air temperature. Clothing, shelter, biome, season, and the temperature of your food all move it. Prepare before you travel into hot or cold ground.",
+      "action": "Bring clothing suited to where you are going.",
+      "art": "threads:textures/gui/loading_briefs/temperature.png"
+    },
+    {
+      "id": "movement",
+      "concept_id": "controls.pack_specific_actions",
+      "sources": ["good-content-modpack/options.txt", "good-content-modpack/defaultconfigs/parcool-server.toml", "mod_source/cross-mod-fixes-and-tweaks/src/main/java/com/goodcontent/crossmodfixes/learning/ParCoolControlLearning.java"],
+      "owner": "cross-mod-fixes-and-tweaks",
+      "category": "Movement",
+      "headline": "Movement Controls",
+      "body": "Vault and Dodge are available from the start. Fast run ({fast_run}) into a low obstacle to vault. Press Dodge ({dodge}) while moving to dodge in that direction. Watch your stamina.",
+      "action": "Practice the movements on safe ground.",
+      "art": "threads:textures/gui/loading_briefs/movement.png"
+    },
+    {
+      "id": "sleep",
+      "concept_id": "survival.sleep_and_spawn",
+      "sources": ["good-content-modpack/config/globalgamerules-common.toml", "mod_source/scout-your-spawn/src/main/kotlin/com/goodcontent/scoutyourspawn/respawn/PersonalRespawnEvents.kt"],
+      "owner": "cross-mod-fixes-and-tweaks",
+      "category": "Rest",
+      "headline": "Sleeping Safely",
+      "body": "Shelter your bed and check for nearby monsters. By default, everyone who counts toward the sleep vote must sleep to skip the night. Using a bed does not move your locked respawn point.",
+      "action": "Secure the area before you sleep.",
+      "art": "threads:textures/gui/loading_briefs/sleep.png"
+    },
+    {
+      "id": "deaths_door",
+      "concept_id": "survival.deaths_door",
+      "sources": ["mod_source/deaths-door-injuries-and-treatment/src/main/java/com/goodcontent/deathsdoor/RevivalManager.java", "mod_source/deaths-door-injuries-and-treatment/src/main/java/com/goodcontent/deathsdoor/state/CatastrophicFall.java"],
+      "owner": "deaths-door-injuries-and-treatment",
+      "category": "Recovery",
+      "headline": "Death\u2019s Door Is Survivable",
+      "body": "Most hits that drop you to zero HP leave you at Death's Door with an injury. You can still move and act. Healing is briefly locked and further hits can kill, so reach safety first; when healing returns, restore HP to regain its buffer.",
+      "action": "Get to safety and check your injuries in the inventory.",
+      "art": "threads:textures/gui/loading_briefs/deaths_door.png"
+    },
+    {
+      "id": "injury_treatment",
+      "concept_id": "survival.injury_treatment",
+      "sources": ["mod_source/deaths-door-injuries-and-treatment/src/main/java/com/goodcontent/deathsdoor/RevivalManager.java", "mod_source/inventory-and-status-journal/src/main/java/com/goodcontent/statusjournal/JournalClient.java"],
+      "owner": "deaths-door-injuries-and-treatment",
+      "category": "Recovery",
+      "headline": "Healing and Treatment Are Separate",
+      "body": "Healing HP does not remove injuries. Mend treats them one at a time without medicine. Trauma temporarily increases arm, leg and torso penalties; waiting for trauma to expire does not mend an injury.",
+      "action": "Open your inventory and select Mend.",
+      "art": "threads:textures/gui/loading_briefs/injury_treatment.png"
+    },
+    {
+      "id": "life",
+      "concept_id": "powers.life_becomes_capable",
+      "sources": ["mod_source/per-life-rpg-stats/src/main/kotlin/com/goodcontent/perliferpgstats/common/data/PlayerStats.kt"],
+      "owner": "per-life-rpg-stats",
+      "category": "Growth",
+      "headline": "Spending Life Points",
+      "body": "Committed Life points cannot be refunded during this life. Death clears your spent and unspent points but keeps your auto-allocation plan.",
+      "action": "Review the effects before applying your points.",
+      "art": "threads:textures/gui/loading_briefs/life.png"
+    },
+    {
+      "id": "seasons",
+      "concept_id": "world.seasons_turn_work",
+      "sources": ["good-content-modpack/config/sereneseasons/fertility.toml", "mod_source/dynamic-trees-and-serene-seasons-seasonal-foliage/src/main"],
+      "owner": "compat.sereneseasons",
+      "category": "Seasons",
+      "headline": "Seasonal Farming",
+      "body": "Seasons decide which crops and trees do well. Check the seasonal feedback before you plant, and store surplus for the leaner seasons.",
+      "action": "Plant crops suited to the current season.",
+      "art": "threads:textures/gui/loading_briefs/seasons.png"
+    },
+    {
+      "id": "weather",
+      "concept_id": "world.weather_has_momentum",
+      "sources": ["good-content-modpack/config/Weather2/Storm.toml"],
+      "owner": "compat.weather2",
+      "category": "Weather",
+      "headline": "Preparing for Storms",
+      "body": "Storms travel the world and batter exposed ground. Watch the weather turn, and keep a route to shelter you could walk in a hurry.",
+      "action": "Reach shelter before a severe storm arrives.",
+      "art": "threads:textures/gui/loading_briefs/weather.png"
+    },
+    {
+      "id": "pollution",
+      "concept_id": "world.pollution_transport",
+      "sources": ["good-content-modpack/config/adpother/Emitters", "good-content-modpack/config/adpother/Impacts", "good-content-modpack/config/adpother/Respirators"],
+      "owner": "compat.pollution-of-the-realms",
+      "category": "Industry",
+      "headline": "Managing Pollution",
+      "body": "Pollution spreads and harms living things, including you. Detect it, wear protection, route emissions through chimneys and filters, and clean up what has already settled.",
+      "action": "Check emissions and install filters.",
+      "art": "threads:textures/gui/loading_briefs/pollution.png"
+    },
+    {
+      "id": "physics",
+      "concept_id": "building.structural_support",
+      "sources": ["good-content-modpack/config/rbp/rbp-common.toml", "good-content-modpack/config/rbp/block_definitions"],
+      "owner": "compat.realistic-block-physics",
+      "category": "Building",
+      "headline": "Supporting Buildings",
+      "body": "Buildings stand on support - foundations, walls, columns. Spans and platforms need it added as they grow, not after.",
+      "action": "Add supports before you extend a platform.",
+      "art": "threads:textures/gui/loading_briefs/physics.png"
+    },
+    {
+      "id": "plonk",
+      "concept_id": "controls.place_item_displays",
+      "sources": ["good-content-modpack/mods/plonk.pw.toml", "good-content-modpack/options.txt"],
+      "owner": "plonk",
+      "requires_mod": "plonk",
+      "category": "Building",
+      "headline": "Placing Item Displays",
+      "body": "Look at a block face and press the shown key to set a held item out as a display. Sneak-press with empty hands to rotate the whole display; sneak-use an item to rotate just that.",
+      "action": "Place a display with the shown key.",
+      "art": "threads:textures/gui/loading_briefs/plonk.png"
+    },
+    {
+      "id": "campaigns",
+      "concept_id": "fragility.army_walks_toward_you",
+      "sources": ["mod_source/pillager-scouts-and-hunting-parties/src/main/kotlin/com/goodcontent/pillagerscouts/system/InvasionRuntime.kt"],
+      "owner": "pillager-scouts-and-hunting-parties",
+      "category": "Threats",
+      "headline": "Pillager Assault Warnings",
+      "body": "A scouting party is not a full assault. An assault warning gives you time to reach shelter, gather supplies and prepare your defenses.",
+      "action": "Prepare defenses when an assault is announced.",
+      "art": "threads:textures/gui/loading_briefs/campaigns.png"
+    }
+  ]
+}

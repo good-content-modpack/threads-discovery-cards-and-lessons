@@ -18,4 +18,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "better-discovery-guides"
+rootProject.name = "threads-discovery-cards-and-lessons"

@@ -8,15 +8,15 @@ cards = json.loads((repo / 'authoring/discoveries.json').read_text())['cards']
 assert sorted(c['order'] for c in cards) == [1, 2, 3, 4, 5, 10, 23, 44]
 assert len({c['id'] for c in cards}) == 8
 assert all(c.get('short_title') and len(c['short_title']) <= 24 for c in cards)
-textures = repo / 'src/main/resources/assets/better_discovery_guides/textures/gui/threads'
+textures = repo / 'src/main/resources/assets/threads/textures/gui/threads'
 # evidence.adapter_sources locates the trigger; evidence.implementation locates the rule
 # described to the player. Both use workspace-relative paths and stay out of card copy.
 threads = []
 for card in cards:
     row = {k: v for k, v in card.items() if k not in {'scene', 'evidence'}}
     art = 'first_hand_axe' if card['id'] == 'sharp_edge' else card['id']
-    if card['art'] != f'better_discovery_guides:textures/gui/threads/{art}.png' or not (textures / f'{art}.png').is_file():
+    if card['art'] != f'threads:textures/gui/threads/{art}.png' or not (textures / f'{art}.png').is_file():
         raise FileNotFoundError(f"Missing reviewed card art: {card['id']}")
     threads.append(row)
-output = {'schema': 'bc.better_discovery_guides.cards.v4', 'threads': threads}
-(repo / 'src/main/resources/data/better_discovery_guides/threads/catalogue.json').write_text(json.dumps(output, indent=2) + '\n')
+output = {'schema': 'bc.threads.cards.v4', 'threads': threads}
+(repo / 'src/main/resources/data/threads/threads/catalogue.json').write_text(json.dumps(output, indent=2) + '\n')

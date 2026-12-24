@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "threads:item/thread_cards/find_dimensional_font"
+  }
+}
