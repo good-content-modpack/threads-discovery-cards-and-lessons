@@ -45,6 +45,24 @@ final class EarlyTeachingTest {
         assertTrue(source.contains("stack.getDamageValue() * 5 >= stack.getMaxDamage() * 4"));
         assertTrue(source.contains("once(player, \"maintain_tinkers_tool\", \"tinkers_tool_low\", \"first\")"));
     }
+    @Test void fieldToolsTeachAssemblyBeforeTravelAndWarnAboutDestructiveSwaps() {
+        var start = ThreadArt.BY_ID.get("start_tinkers_tools");
+        var route = start.discoveryRoutes().get(0);
+        assertEquals("tinkers_tool_acquired", route.type());
+        assertEquals("axe_or_pick", route.value());
+        assertFalse(start.event().contains("You made"));
+        assertTrue(start.cause().contains("Keep the flint whole"));
+        assertTrue(start.action().contains("Part Builder") && start.action().contains("Tinker Station"));
+        var font = ThreadArt.BY_ID.get("find_dimensional_font").discoveryRoutes().get(0);
+        assertEquals("tinkers_pick_use", font.type());
+        assertEquals("mining", font.value());
+        var maintenance = ThreadArt.BY_ID.get("maintain_tinkers_tool");
+        assertEquals(Set.of("tinkers_tool_low", "tinkers_part_acquired"), maintenance.discoveryRoutes().stream()
+            .map(ThreadDefinition.Route::type).collect(Collectors.toSet()));
+        assertTrue(maintenance.discoveryRoutes().stream().allMatch(r -> r.value().equals("first")));
+        assertTrue(maintenance.cause().contains("inventory crafting grid"));
+        assertTrue(maintenance.action().contains("destroys the old part and its affixes"));
+    }
     @Test void authoredAndPackagedIdsMatchAndCutsHaveNoRoutes() throws Exception {
         var authored=JsonParser.parseString(Files.readString(Path.of("authoring/discoveries.json")))
             .getAsJsonObject().getAsJsonArray("cards");

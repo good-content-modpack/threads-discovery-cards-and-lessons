@@ -1,10 +1,12 @@
 package com.goodcontent.threads;
 
+import com.goodcontent.threads.compat.TConstructThreads;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,6 +25,7 @@ import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashMap;
@@ -34,6 +37,8 @@ import java.util.UUID;
 public final class FirstUseCues {
     private static final String TIMER_KEY = "threads_hand_axe_onboarding_remaining";
     private static final TagKey<net.minecraft.world.item.Item> SHARDS = TagKey.create(Registries.ITEM, new ResourceLocation("cross_mod_fixes", "knapped_shards"));
+    private static final TagKey<net.minecraft.world.item.Item> PARTS = TagKey.create(Registries.ITEM, new ResourceLocation("tconstruct", "parts"));
+    private static final TagKey<net.minecraft.world.item.Item> MULTIPART = TagKey.create(Registries.ITEM, new ResourceLocation("tconstruct", "modifiable/multipart"));
     private static final TagKey<net.minecraft.world.item.Item> GRAINS = TagKey.create(Registries.ITEM, new ResourceLocation("diet", "grains"));
     private static final TagKey<net.minecraft.world.item.Item> FRUITS = TagKey.create(Registries.ITEM, new ResourceLocation("diet", "fruits"));
     private static final TagKey<net.minecraft.world.item.Item> VEGETABLES = TagKey.create(Registries.ITEM, new ResourceLocation("diet", "vegetables"));
@@ -136,9 +141,14 @@ public final class FirstUseCues {
         String item = key.toString();
         if (!player.isSpectator() && stack.is(SHARDS)) once(player, "first_hand_axe", "knapped_shard_acquired", "first");
         if (DRYABLE.contains(item)) once(player, "dry_food_for_journey", "dryable_food_acquired", "first");
-        if (item.equals("tconstruct:pickaxe")) once(player, "find_dimensional_font", "first_tinkers_tool", "assembled");
-        if (item.startsWith("tconstruct:") && stack.isDamageableItem() && stack.getDamageValue() * 5 >= stack.getMaxDamage() * 4)
+        if (player.isSpectator()) return;
+        if (item.equals("tconstruct:hand_axe") || item.equals("tconstruct:pickaxe"))
+            once(player, "start_tinkers_tools", "tinkers_tool_acquired", "axe_or_pick");
+        if ((key.getNamespace().equals("tconstruct") || stack.is(MULTIPART)) && stack.isDamageableItem()
+                && stack.getDamageValue() * 5 >= stack.getMaxDamage() * 4)
             once(player, "maintain_tinkers_tool", "tinkers_tool_low", "first");
+        else if (stack.is(PARTS) && ModList.get().isLoaded("tconstruct") && TConstructThreads.isToolPart(stack))
+            once(player, "maintain_tinkers_tool", "tinkers_part_acquired", "first");
     }
 
     // BreakEvent precedes this block's durability cost; inspect the current wear on each break.
@@ -147,7 +157,10 @@ public final class FirstUseCues {
         if (event.isCanceled() || !(event.getPlayer() instanceof ServerPlayer player)) return;
         ItemStack held = player.getMainHandItem();
         ResourceLocation key = ForgeRegistries.ITEMS.getKey(held.getItem());
-        if (key != null && key.getNamespace().equals("tconstruct")) inspectItem(player, held);
+        if (key == null || player.isSpectator()) return;
+        if (key.getNamespace().equals("tconstruct") || held.is(MULTIPART)) inspectItem(player, held);
+        if (key.toString().equals("tconstruct:pickaxe") && event.getState().is(BlockTags.MINEABLE_WITH_PICKAXE))
+            once(player, "find_dimensional_font", "tinkers_pick_use", "mining");
     }
 
     @SubscribeEvent public static void pickedUp(PlayerEvent.ItemPickupEvent event) {
@@ -170,8 +183,6 @@ public final class FirstUseCues {
         ResourceLocation item = ForgeRegistries.ITEMS.getKey(event.getCrafting().getItem());
         if (item != null && isBackpackCraft(item.toString()))
             once(player, "make_backpack", "crafting_table_crafted", "first");
-        if (item != null && item.toString().equals("tconstruct:hand_axe"))
-            once(player, "start_tinkers_tools", "first_hand_axe_crafted", "completed");
     }
     static boolean isBackpackCraft(String item) { return item.equals("minecraft:crafting_table"); }
 

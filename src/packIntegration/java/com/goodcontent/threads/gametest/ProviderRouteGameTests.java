@@ -7,6 +7,7 @@ import com.goodcontent.depthscaledcaveencounters.api.event.CaveWarningEvent;
 import com.goodcontent.timedexpeditions.api.event.FontEnterEvent;
 import com.goodcontent.spiritshardtrading.api.event.SpiritAcquiredEvent;
 import com.goodcontent.heatpipes.api.event.FoodThermalEpisodeEvent;
+import com.goodcontent.threads.FirstUseCues;
 import com.goodcontent.threads.ThreadPlayerState;
 import com.goodcontent.nutritionandmetabolism.api.event.MetabolicDiscoveryEvent;
 import com.mojang.authlib.GameProfile;
@@ -17,7 +18,12 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerContainerEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -26,6 +32,42 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("threads")
 @PrefixGameTestTemplate(false)
 public final class ProviderRouteGameTests {
+    @GameTest(template = "empty") public static void found_tools_teach_the_owner_before_travel(GameTestHelper h) {
+        withPlayer(h, p -> {
+            var close = new PlayerContainerEvent.Close(p, p.inventoryMenu);
+            p.setItemInHand(InteractionHand.MAIN_HAND, tinkersItem("hand_axe"));
+            FirstUseCues.containerClosed(close);
+            known(h, p, "start_tinkers_tools");
+            FirstUseCues.containerClosed(close);
+            h.assertTrue(ThreadPlayerState.get(p).generationCounts.get("start_tinkers_tools") == 1, "Repeated inventory checks must not repeat the lesson");
+        });
+    }
+
+    @GameTest(template = "empty") public static void found_pick_and_loose_part_routes(GameTestHelper h) {
+        withPlayer(h, p -> {
+            var close = new PlayerContainerEvent.Close(p, p.inventoryMenu);
+            p.setItemInHand(InteractionHand.MAIN_HAND, tinkersItem("pickaxe"));
+            p.setItemInHand(InteractionHand.OFF_HAND, tinkersItem("repair_kit"));
+            FirstUseCues.containerClosed(close);
+            known(h, p, "start_tinkers_tools");
+            notAwarded(h, p, "maintain_tinkers_tool", "find_dimensional_font");
+            p.setItemInHand(InteractionHand.OFF_HAND, tinkersItem("pick_head"));
+            FirstUseCues.containerClosed(close);
+            known(h, p, "maintain_tinkers_tool");
+            var pos = h.absolutePos(BlockPos.ZERO);
+            FirstUseCues.brokeBlock(new BlockEvent.BreakEvent(h.getLevel(), pos, Blocks.DIRT.defaultBlockState(), p));
+            notAwarded(h, p, "find_dimensional_font");
+            FirstUseCues.brokeBlock(new BlockEvent.BreakEvent(h.getLevel(), pos, Blocks.STONE.defaultBlockState(), p));
+            known(h, p, "find_dimensional_font");
+        });
+    }
+
+    private static net.minecraft.world.item.ItemStack tinkersItem(String path) {
+        var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation("tconstruct", path));
+        if (item == null) throw new AssertionError("Missing Tinkers item: " + path);
+        return item.getDefaultInstance();
+    }
+
     @GameTest(template = "empty") public static void depth_pressure_and_warning_routes(GameTestHelper h) {
         withPlayer(h, p -> {
             MinecraftForge.EVENT_BUS.post(new CavePressureStartedEvent(p, 21));
@@ -84,8 +126,8 @@ public final class ProviderRouteGameTests {
     private static void notAwarded(GameTestHelper h, ServerPlayer p, String... ids) {
         var state = ThreadPlayerState.get(p);
         for (String id : ids) {
-            h.assertFalse(state.known.contains(id), "Retired provider card must not be awarded: " + id);
-            h.assertFalse(state.pendingNotices.contains(id), "Retired provider card must not queue a notice: " + id);
+            h.assertFalse(state.known.contains(id), "Unexpected provider card: " + id);
+            h.assertFalse(state.pendingNotices.contains(id), "Unexpected provider notice: " + id);
         }
     }
 
