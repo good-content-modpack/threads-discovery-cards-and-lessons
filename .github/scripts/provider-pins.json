@@ -8,7 +8,7 @@
       "modId": "powered_chunk_loaders",
       "artifact": "powered-chunk-loaders-0.1.0.jar",
       "dependsOn": [],
-      "sourceCommit": "22d5b642c8d4fa61f3655fd86a0cebdaa09c165c"
+      "sourceCommit": "ab0f78da8509137e4fb6906d84558cf3a0b379e1"
     },
     {
       "repository": "timed-dimensional-expeditions",
@@ -24,7 +24,7 @@
       "dependsOn": [
         "timed-dimensional-expeditions"
       ],
-      "sourceCommit": "fe1b3892032b77a0cf0f49d0bf19c7b52616a2f3"
+      "sourceCommit": "7caf43d17152bec219ea0ce6bc8b98e47cd39468"
     },
     {
       "repository": "auto-fading-survival-hud",
@@ -32,15 +32,15 @@
       "modId": "auto_fading_survival_hud",
       "artifact": "auto-fading-survival-hud-1.0.0.jar",
       "dependsOn": [],
-      "sourceCommit": "d3822667f74883052f1521c2c03ec86d1c26311f"
+      "sourceCommit": "d973505b164a609b78704511612fea4889d2a5c3"
     },
     {
       "repository": "create-heat-pipes-and-coolant-loops",
-      "github": "good-content-modpack/heat-pipes-and-coolant-loops",
+      "github": "good-content-modpack/create-heat-pipes-and-coolant-loops",
       "modId": "heat_pipes",
       "artifact": "create-heat-pipes-and-coolant-loops-0.1.0.jar",
       "dependsOn": [],
-      "sourceCommit": "45ae6d21ff09fbf8519284f7ae0c9dbff69f6051"
+      "sourceCommit": "0772fdad48fbb6ab438d7e79555efaccd7dab897"
     },
     {
       "repository": "better-chemlib-hazards",
@@ -56,21 +56,21 @@
       "repository": "cross-mod-fixes-and-tweaks",
       "github": "good-content-modpack/cross-mod-fixes-and-tweaks",
       "modId": "cross_mod_fixes",
-      "artifact": "cross-mod-fixes-and-tweaks-0.1.8.jar",
+      "artifact": "cross-mod-fixes-and-tweaks-0.1.9.jar",
       "dependsOn": [
         "auto-fading-survival-hud",
         "create-heat-pipes-and-coolant-loops",
         "better-chemlib-hazards"
       ],
-      "sourceCommit": "65beec3dc2dd6bfa3dabf331761f22bf15e94ad1"
+      "sourceCommit": "ad7dd9e7f110389df2e77f21c73e4c793ae67bf4"
     },
     {
       "repository": "the-bumblezone-seed-nurseries",
-      "github": "good-content-modpack/bumblezone-seed-nurseries",
+      "github": "good-content-modpack/the-bumblezone-seed-nurseries",
       "modId": "seed_nurseries",
       "artifact": "the-bumblezone-seed-nurseries-0.1.0.jar",
       "dependsOn": [],
-      "sourceCommit": "b09040ce5bb5552d9a044df9722a35b9dd1c864d"
+      "sourceCommit": "8706b91a4305f4966167a4083e69a9cddc4b47b0"
     },
     {
       "repository": "create-speed-based-train-fuel-use",
@@ -78,7 +78,7 @@
       "modId": "speed_based_train_fuel",
       "artifact": "create-speed-based-train-fuel-use-0.1.0.jar",
       "dependsOn": [],
-      "sourceCommit": "f7a8fd15ea64d0cfe362b552e75f1ddc99f865c4"
+      "sourceCommit": "aaaadff1945924f277c07adc2a14c44e22c60c09"
     },
     {
       "repository": "create-transmission-losses",
@@ -86,7 +86,7 @@
       "modId": "transmission_losses",
       "artifact": "create-transmission-losses-0.1.0.jar",
       "dependsOn": [],
-      "sourceCommit": "620f0091b5bde9b321949a84fae36f4d599f188f"
+      "sourceCommit": "6dc5779d70bebd36506c1a7b269a5beaa576a268"
     },
     {
       "repository": "deaths-door-injuries-and-treatment",
@@ -96,7 +96,7 @@
       "dependsOn": [
         "auto-fading-survival-hud"
       ],
-      "sourceCommit": "25652f21a892da77adc0eece4c3bf752ef5d417a"
+      "sourceCommit": "83f92b894dcc11d7d85bf367000ff269e389445b"
     },
     {
       "repository": "depth-scaled-cave-encounters",
@@ -106,7 +106,7 @@
       "dependsOn": [
         "deaths-door-injuries-and-treatment"
       ],
-      "sourceCommit": "4f4a784f0f0dcd125f5b85fbad4d9f036e950d9f"
+      "sourceCommit": "5dc4f4c7e6fb966b17bc1acee1f159f55ef33cd6"
     },
     {
       "repository": "oc2r-create-machine-controls",
@@ -114,7 +114,7 @@
       "modId": "oc2r_machine_controls",
       "artifact": "oc2r-create-machine-controls-0.1.0.jar",
       "dependsOn": [],
-      "sourceCommit": "6f62a90c33f2bcc51e3cdf1c7b95f4c6e78c3f38"
+      "sourceCommit": "daae4d2992fe33683e06f9750ef1366f023d062f"
     },
     {
       "repository": "oc2r-wireless-cards-and-relays",
@@ -122,7 +122,7 @@
       "modId": "oc2r_wireless",
       "artifact": "oc2r-wireless-cards-and-relays-1.0.0.jar",
       "dependsOn": [],
-      "sourceCommit": "34ab58840729c654c26f4ba0895d95ab6d5938f5"
+      "sourceCommit": "a5452d13cb27ebf2eb23b7c27bfa4cffcebca0f4"
     },
     {
       "repository": "pillager-scouts-and-hunting-parties",
@@ -132,7 +132,7 @@
       "dependsOn": [
         "deaths-door-injuries-and-treatment"
       ],
-      "sourceCommit": "d562e5b4ebdb893f44d348440e1af1da41faa655"
+      "sourceCommit": "8d2fc043bcbcbefc543d510a48a01c8428bc4005"
     },
     {
       "repository": "player-footprints-and-death-echoes",
@@ -148,7 +148,7 @@
       "modId": "rail_beetle",
       "artifact": "rail-beetle-automatic-track-layer-0.1.0.jar",
       "dependsOn": [],
-      "sourceCommit": "3883995fd01a8f3c3f8ec662de562ee2d7d24353"
+      "sourceCommit": "cf0cb11cdf1e312c6c65bbd54fc84d3bbca92f42"
     },
     {
       "repository": "ore-deposits-and-surface-samples",
@@ -162,7 +162,7 @@
       "modId": "per_life_rpg_stats",
       "artifact": "per-life-rpg-stats-1.0.1.jar",
       "dependsOn": [],
-      "sourceCommit": "bf70974b82192e3f544f5bf9c778b64e8dfa86ee"
+      "sourceCommit": "afb5484d0417bf4766dcca2f41b78490175bfaa3"
     },
     {
       "repository": "better-settlement-roads",
@@ -172,19 +172,19 @@
     },
     {
       "repository": "diet-nutrition-and-metabolism",
-      "github": "good-content-modpack/nutrition-and-metabolism",
+      "github": "good-content-modpack/diet-nutrition-and-metabolism",
       "modId": "nutrition_and_metabolism",
       "artifact": "diet-nutrition-and-metabolism-0.1.1.jar",
       "dependsOn": [],
-      "sourceCommit": "81a4553b96d1d22e7cdf69fdea5e3b622efbc527"
+      "sourceCommit": "0a076777341c6d8bd65093cab5dae6182023b754"
     },
     {
       "repository": "tinkers-construct-part-affixes-and-reforging",
-      "github": "good-content-modpack/tinkers-part-affixes-and-reforging",
+      "github": "good-content-modpack/tinkers-construct-part-affixes-and-reforging",
       "modId": "part_affixes",
       "artifact": "tinkers-construct-part-affixes-and-reforging-1.0.0.jar",
       "dependsOn": [],
-      "sourceCommit": "7ac40017db96bfe6ff210a8730ef2f7eafe40c07"
+      "sourceCommit": "359db003a1a28c4ee9431a64fe37c81f219f4a0d"
     },
     {
       "repository": "thirst-was-taken-water-collection-and-purification",
@@ -198,7 +198,7 @@
       "modId": "lineage",
       "artifact": "lineage-world-succession-and-inheritance-0.1.0.jar",
       "dependsOn": [],
-      "sourceCommit": "25a155b054db77bd6e3d412e8386c1e6913a7b77"
+      "sourceCommit": "b95427d36346b3e0d0db9d549dccbb4bfbdb9c0f"
     }
   ]
 }
