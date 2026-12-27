@@ -19,6 +19,7 @@ final class LearningLibraryScreen extends Screen {
     private int columns() { return ThreadLibraryLayout.calculate(width, height, briefs.size(), scrollRow).columns(); }
 
     private final List<ThreadNetwork.Card> cards;
+    private final ThreadDeckScreen deck;
     private final List<LoadingBrief> briefs;
     private final LoadingBriefSession session;
     private LoadingBriefRotation.State state;
@@ -33,9 +34,13 @@ final class LearningLibraryScreen extends Screen {
     private Button related;
     private Button guide;
 
-    LearningLibraryScreen(List<ThreadNetwork.Card> cards) {
+    LearningLibraryScreen(List<ThreadNetwork.Card> cards) { this(cards, (ThreadDeckScreen) null); }
+    LearningLibraryScreen(ThreadDeckScreen deck) { this(List.of(), deck); }
+
+    private LearningLibraryScreen(List<ThreadNetwork.Card> cards, ThreadDeckScreen deck) {
         super(Component.translatable("screen.threads.lessons"));
         this.cards = List.copyOf(cards);
+        this.deck = deck;
         this.briefs = LoadingBriefs.INSTANCE.all();
         this.state = LoadingBriefStore.load();
         this.seen = new HashSet<>(state.seen());
@@ -57,7 +62,7 @@ final class LearningLibraryScreen extends Screen {
     @Override
     protected void init() {
         addRenderableWidget(Button.builder(Component.translatable("screen.threads.cards"),
-                button -> minecraft.setScreen(new ThreadDeckScreen(cards)))
+                button -> minecraft.setScreen(deck == null ? new ThreadDeckScreen(cards) : deck))
             .bounds(8, 8, 68, 20).build());
         var layout = LoadingBriefLayout.calculate(width, height, false, 2);
         previous = addRenderableWidget(Button.builder(Component.translatable("screen.threads.loading_previous"),
@@ -225,12 +230,21 @@ final class LearningLibraryScreen extends Screen {
     private ThreadNetwork.Card relatedCard() {
         String id = session.current().relatedThread();
         if (id.isEmpty()) return null;
-        return cards.stream().filter(card -> card.id().equals(id)).findFirst().orElse(null);
+        return deck != null ? deck.card(id) : cards.stream().filter(card -> card.id().equals(id)).findFirst().orElse(null);
     }
 
     private void openRelatedThread() {
         var card = relatedCard();
-        if (card != null && card.known()) Minecraft.getInstance().setScreen(new ThreadDeckScreen(cards, card.id()));
+        if (card == null || !card.known()) return;
+        if (deck == null) Minecraft.getInstance().setScreen(new ThreadDeckScreen(cards, card.id()));
+        else {
+            deck.focusCard(card.id());
+            Minecraft.getInstance().setScreen(deck);
+        }
+    }
+
+    void updateCards(List<ThreadNetwork.Card> replacement) {
+        if (deck != null) deck.updateCards(replacement);
     }
 
     private void openGuide() {

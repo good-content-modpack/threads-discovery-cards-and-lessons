@@ -23,18 +23,18 @@ public final class ThreadEvents {
     }
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
-            boolean successor = ModList.get().isLoaded("lineage")
-                && com.goodcontent.threads.compat.goodcontent.WorldLifecycleThreads.verifySuccessor(player);
-            ThreadSignals.login(player);
-            if (successor) {
-                ThreadSignals.emit(player, "lineage", "successor", player.getUUID() + ":generation:" + ThreadPlayerState.currentGeneration(player.server));
-                if (ThreadPlayerState.get(player).discovered.contains("lineage_successor"))
+            if (!ThreadSignals.login(player) || !ModList.get().isLoaded("lineage")) return;
+            var state = ThreadPlayerState.get(player);
+            if (com.goodcontent.threads.compat.goodcontent.WorldLifecycleThreads.verifySuccessor(player)) {
+                ThreadSignals.emit(player, "lineage", "successor", player.getUUID() + ":generation:" + state.generation);
+                if (state.discovered.contains("lineage_successor"))
                     com.goodcontent.threads.compat.goodcontent.WorldLifecycleThreads.successorRecorded(player);
             }
         }
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            ThreadNetwork.forgetOpenDeck(player);
             ThreadPlayerState.get(player).save(player);
             ThreadPlayerState.forget(player);
             COLLISIONS.remove(player.getUUID());

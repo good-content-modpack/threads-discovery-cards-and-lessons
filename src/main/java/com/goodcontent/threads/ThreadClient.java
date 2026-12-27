@@ -39,34 +39,48 @@ public final class ThreadClient {
     public static final KeyMapping OPEN = new KeyMapping("key.threads.open_reader", InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_M, "key.categories.threads");
     private static UnreadThreadList unread = new UnreadThreadList(List.of(), 0);
+    private static final ThreadOpenRequest OPEN_REQUEST = new ThreadOpenRequest();
 
     private ThreadClient() {}
 
     /** Uses the live KeyMapping so remaps are reflected in every reader prompt. */
     static Component readerBinding() { return OPEN.getTranslatedKeyMessage(); }
 
-    public static void receive(ThreadNetwork.Sync sync) {
+    static long beginOpen(Minecraft mc) { return OPEN_REQUEST.begin(mc.screen, mc.player, mc.getConnection(), System.nanoTime()); }
+
+    private static void observeOpen(Minecraft mc) {
+        OPEN_REQUEST.observe(mc.screen, mc.player, mc.getConnection(), System.nanoTime());
+    }
+
+    public static void receive(ThreadNetwork.Sync sync, net.minecraft.network.Connection connection) {
+        var mc = Minecraft.getInstance();
+        if (mc.getConnection() == null || mc.getConnection().getConnection() != connection) return;
         var cards = sync.cards();
         unread = UnreadThreadList.select(cards, PersistentNotices.LIMIT);
-        if (sync.open()) Minecraft.getInstance().setScreen(new ThreadDeckScreen(cards));
-        else if (Minecraft.getInstance().screen instanceof ThreadDeckScreen deck) deck.updateCards(cards);
+        if (OPEN_REQUEST.consume(sync.openToken(), mc.screen, mc.player, mc.getConnection(), System.nanoTime()))
+            mc.setScreen(new ThreadDeckScreen(cards));
+        else if (mc.screen instanceof ThreadDeckScreen deck) deck.updateCards(cards);
+        else if (mc.screen instanceof LearningLibraryScreen library) library.updateCards(cards);
     }
 
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        var minecraft = Minecraft.getInstance();
+        observeOpen(Minecraft.getInstance());
         if (OPEN.consumeClick()) ThreadNetwork.request("open", "");
         while (OPEN.consumeClick()) {}
     }
 
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        OPEN_REQUEST.clear();
         unread = new UnreadThreadList(List.of(), 0);
     }
 
     @SubscribeEvent
     public static void screen(ScreenEvent.Init.Post event) {
+        var mc = Minecraft.getInstance();
+        if (event.getScreen() == mc.screen) observeOpen(mc);
         if (event.getScreen() instanceof PauseScreen) {
             int x = event.getScreen().width - 80;
             int y = 8;

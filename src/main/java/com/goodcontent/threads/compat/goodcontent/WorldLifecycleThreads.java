@@ -22,14 +22,24 @@ public final class WorldLifecycleThreads {
             CompoundTag previous = readPlayerData(player.server, key, player.getUUID());
             long current = generation(player.server);
             String lineage = lineageId(player.server);
-            boolean successor = previous.contains("generation") && lineage.equals(previous.getString("lineage"))
-                && (current > previous.getLong("generation") || previous.getBoolean("pending"));
-            CompoundTag visit = new CompoundTag(); visit.putString("lineage", lineage); visit.putLong("generation", current); visit.putBoolean("pending", successor);
+            var visit = nextVisit(previous, lineage, current);
+            if (visit == null) return false;
             writePlayerData(player.server, key, player.getUUID(), visit);
-            return successor;
+            return visit.getBoolean("pending");
         } catch (IOException failure) {
-            throw new IllegalStateException("Cannot verify successor lineage", failure);
+            com.mojang.logging.LogUtils.getLogger().warn("Could not verify the auxiliary Threads successor visit", failure);
+            return false;
         }
+    }
+
+    static CompoundTag nextVisit(CompoundTag previous, String lineage, long current) {
+        boolean sameLineage = previous.contains("generation", net.minecraft.nbt.Tag.TAG_LONG)
+                && lineage.equals(previous.getString("lineage"));
+        if (sameLineage && current < previous.getLong("generation")) return null;
+        boolean successor = sameLineage && (current > previous.getLong("generation") || previous.getBoolean("pending"));
+        CompoundTag visit = new CompoundTag();
+        visit.putString("lineage", lineage); visit.putLong("generation", current); visit.putBoolean("pending", successor);
+        return visit;
     }
 
     public static void successorRecorded(net.minecraft.server.level.ServerPlayer player) {
@@ -37,7 +47,9 @@ public final class WorldLifecycleThreads {
             ResourceLocation key = new ResourceLocation("threads", "discovery_visit");
             CompoundTag visit = readPlayerData(player.server, key, player.getUUID());
             visit.putBoolean("pending", false); writePlayerData(player.server, key, player.getUUID(), visit);
-        } catch (IOException failure) { throw new IllegalStateException("Cannot acknowledge successor discovery", failure); }
+        } catch (IOException failure) {
+            com.mojang.logging.LogUtils.getLogger().warn("Could not acknowledge the Threads successor visit; keeping it pending", failure);
+        }
     }
 
     public static long generation(MinecraftServer server) throws IOException {

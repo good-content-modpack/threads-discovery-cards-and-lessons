@@ -29,33 +29,44 @@ public class ThreadDeckScreen extends Screen {
         super(Component.literal("Threads"));this.cards.addAll(cards.stream().filter(ThreadNetwork.Card::known).toList());
         var focus=this.cards.stream().filter(c->c.id().equals(focusId)).findFirst().orElse(null);
         if(focus==null)focus=nextUnread();
-        if(focus!=null){selectedId=focus.id();detail=true;selectCurrent();}
+        if(focus!=null){selectedId=focus.id();detail=true;}
         else if(!this.cards.isEmpty())selectedId=this.cards.get(0).id();
     }
     void updateCards(List<ThreadNetwork.Card> replacement){
         cards.clear();cards.addAll(replacement.stream().filter(ThreadNetwork.Card::known).toList());
-        if(current()==null){detail=false;selectedId=visible().isEmpty()?null:visible().get(0).id();}
+        if(current()==null){showGrid();var list=visible();selectedId=list.isEmpty()?null:list.get(0).id();}
     }
     @Override protected void init(){
-        addRenderableWidget(Button.builder(Component.translatable("screen.threads.lessons"),b->minecraft.setScreen(new LearningLibraryScreen(cards))).bounds(8,2,68,20).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.threads.lessons"),b->minecraft.setScreen(new LearningLibraryScreen(this))).bounds(8,2,68,20).build());
         doorwayButton=addRenderableWidget(Button.builder(Component.literal("Look closer"),b->{if(current()!=null)ThreadDoorways.open(current());}).bounds(0,0,100,20).build());
         continueButton=addRenderableWidget(Button.builder(Component.literal("Continue"),b->advanceReader()).bounds(width-92,height-24,80,20).build());
         doorwayButton.visible=continueButton.visible=false;
+        // Construction is not exposure: another opening listener can still veto it.
+        if(detail && minecraft.screen==this) markCurrentRead();
     }
     @Override public boolean isPauseScreen(){return true;}
     private boolean unread(ThreadNetwork.Card c){return c.unread()&&!readHere.contains(c.id());}
-    private ThreadNetwork.Card current(){return cards.stream().filter(c->c.id().equals(selectedId)).findFirst().orElse(null);}
+    ThreadNetwork.Card card(String id){return cards.stream().filter(c->c.id().equals(id)).findFirst().orElse(null);}
+    private ThreadNetwork.Card current(){return card(selectedId);}
+    void focusCard(String id){if(card(id)!=null){selectedId=id;detail=true;textScroll=0;}}
     private ThreadNetwork.Card nextUnread(){return ThreadJournalOrder.nextUnread(cards,readHere);}
     private List<ThreadNetwork.Card> visible(){return ThreadJournalOrder.visible(cards,readHere,topic);}
     private int columns(){return width<500?1:2;}
     private int visibleRows(){return Math.max(1,(height-TOP-16)/ROW_HEIGHT);}
     private int totalRows(){return (visible().size()+columns()-1)/columns();}
-    private void selectCurrent(){var c=current();if(c!=null&&unread(c)){readHere.add(c.id());ThreadNetwork.request("read",c.id());}textScroll=0;}
+    private void markCurrentRead(){var c=current();if(c!=null&&unread(c)){readHere.add(c.id());ThreadNetwork.request("read",c.id());}}
+    private void selectCurrent(){markCurrentRead();textScroll=0;}
+    private void showGrid(){
+        detail=false;
+        if(getFocused()==doorwayButton||getFocused()==continueButton)setFocused(null);
+        if(doorwayButton!=null)doorwayButton.visible=false;
+        if(continueButton!=null)continueButton.visible=false;
+    }
     private void advanceReader(){
-        var next=nextUnread();if(next==null){detail=false;return;}
+        var next=nextUnread();if(next==null){showGrid();return;}
         selectedId=next.id();detail=true;selectCurrent();
     }
-    private void selectTopic(ThreadTopic value){topic=value;detail=false;scrollRow=0;var list=visible();selectedId=list.isEmpty()?null:list.get(0).id();}
+    private void selectTopic(ThreadTopic value){topic=value;showGrid();scrollRow=0;var list=visible();selectedId=list.isEmpty()?null:list.get(0).id();}
 
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         hoveredItem=ItemStack.EMPTY;
@@ -65,6 +76,7 @@ public class ThreadDeckScreen extends Screen {
         doorwayButton.visible=continueButton.visible=false;
         renderTabs(g);
         if(detail)renderDetail(g,mx,my);else renderJournal(g);
+        if(getFocused() instanceof Button focused && !focused.visible)setFocused(null);
         super.render(g,mx,my,partial);
         if(!hoveredItem.isEmpty())g.renderTooltip(font,hoveredItem,mx,my);
     }
@@ -138,7 +150,7 @@ public class ThreadDeckScreen extends Screen {
         if(super.mouseClicked(x,y,button))return true;
         int total=Math.min(width-16,560),cell=total/4,start=(width-cell*4)/2;
         if(y>=24&&y<64&&x>=start&&x<start+cell*4){int i=(int)((y-24)/20)*4+(int)((x-start)/cell);selectTopic(i==0?null:ThreadTopic.values()[i-1]);return true;}
-        if(detail){if(x<100&&y>=64&&y<82){detail=false;return true;}if(!hoveredItem.isEmpty()&&ThreadRecipeItems.click(hoveredItem,hoveredRecipe,button))return true;return true;}
+        if(detail){if(x<100&&y>=64&&y<82){showGrid();return true;}if(!hoveredItem.isEmpty()&&ThreadRecipeItems.click(hoveredItem,hoveredRecipe,button))return true;return true;}
         int cardCell=(width-24)/columns(),left=(width-cardCell*columns())/2;
         if(y>=TOP&&y<TOP+visibleRows()*ROW_HEIGHT&&x>=left&&x<left+cardCell*columns()){
             int index=((int)((y-TOP)/ROW_HEIGHT)+scrollRow)*columns()+(int)((x-left)/cardCell);var list=visible();
@@ -147,9 +159,12 @@ public class ThreadDeckScreen extends Screen {
         return false;
     }
     @Override public boolean keyPressed(int key,int scan,int mods){
+        boolean activate=key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_KP_ENTER||key==GLFW.GLFW_KEY_SPACE;
+        if(activate && getFocused() instanceof Button focused && focused.visible && focused.active
+                && super.keyPressed(key,scan,mods))return true;
         if(detail&&!hoveredItem.isEmpty()&&ThreadRecipeItems.key(hoveredItem,hoveredRecipe,key,scan))return true;
         if(detail&&key==GLFW.GLFW_KEY_SPACE){advanceReader();return true;}
-        if(detail&&key==GLFW.GLFW_KEY_ESCAPE){detail=false;return true;}
+        if(detail&&key==GLFW.GLFW_KEY_ESCAPE){showGrid();return true;}
         if(detail&&(key==GLFW.GLFW_KEY_UP||key==GLFW.GLFW_KEY_DOWN||key==GLFW.GLFW_KEY_PAGE_UP||key==GLFW.GLFW_KEY_PAGE_DOWN)){
             int step=(key==GLFW.GLFW_KEY_PAGE_UP||key==GLFW.GLFW_KEY_PAGE_DOWN)?72:12;scrollText((key==GLFW.GLFW_KEY_UP||key==GLFW.GLFW_KEY_PAGE_UP)?-step:step);return true;
         }
@@ -159,7 +174,7 @@ public class ThreadDeckScreen extends Screen {
             index=Math.floorMod(index+((key==GLFW.GLFW_KEY_LEFT||key==GLFW.GLFW_KEY_UP)?-step:step),list.size());selectedId=list.get(index).id();
             scrollRow=Math.max(0,Math.min(scrollRow,index/columns()));if(index/columns()>=scrollRow+visibleRows())scrollRow=index/columns()-visibleRows()+1;setFocused(null);return true;
         }
-        if(!detail&&(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_SPACE)){if(current()!=null){detail=true;selectCurrent();}return true;}
+        if(!detail&&activate){if(current()!=null){detail=true;selectCurrent();}return true;}
         return super.keyPressed(key,scan,mods);
     }
     private void scrollText(int delta){textScroll=Math.max(0,Math.min(textMaximumScroll,textScroll+delta));}

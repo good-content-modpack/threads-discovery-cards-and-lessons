@@ -93,6 +93,19 @@ public final class ThreadPreviewGameTests {
         var plain=ThreadRecipeReference.parse(JsonParser.parseString("\"minecraft:stone\""));
         var previews=ThreadRecipeReference.resolve(List.of(plain),id->ItemStack.EMPTY);
         equal(1,previews.size()); equal("",previews.get(0).recipeId());
+        var huge = new ThreadRecipeReference("threads:oversized", true);
+        var valid = new ThreadRecipeReference("threads:valid", true);
+        var bounded = ThreadRecipeReference.resolve(List.of(huge, valid), id ->
+            new ItemStack(Items.STONE, id.getPath().equals("oversized") ? Byte.MAX_VALUE + 1 : Byte.MAX_VALUE));
+        equal(1, bounded.size());
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            bounded.get(0).encode(buffer);
+            var decoded = ThreadItemPreview.decode(buffer);
+            equal("threads:valid", decoded.recipeId());
+            equal((int)Byte.MAX_VALUE, decoded.stack().getCount());
+            equal(0, buffer.readableBytes());
+        } finally { buffer.release(); }
         h.succeed();
     }
     @GameTest(template="empty") public static void previews_validate_bounds_references_and_privacy(GameTestHelper h) {

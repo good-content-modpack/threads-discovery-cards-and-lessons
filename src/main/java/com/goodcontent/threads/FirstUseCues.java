@@ -36,6 +36,7 @@ import java.util.UUID;
 /** One-time personal teaching cues; item and movement work follows relevant changes. */
 public final class FirstUseCues {
     private static final String TIMER_KEY = "threads_hand_axe_onboarding_remaining";
+    private static final String FONT_BUDGET_CUE = "font_trip_time_budget";
     private static final TagKey<net.minecraft.world.item.Item> SHARDS = TagKey.create(Registries.ITEM, new ResourceLocation("cross_mod_fixes", "knapped_shards"));
     private static final TagKey<net.minecraft.world.item.Item> PARTS = TagKey.create(Registries.ITEM, new ResourceLocation("tconstruct", "parts"));
     private static final TagKey<net.minecraft.world.item.Item> MULTIPART = TagKey.create(Registries.ITEM, new ResourceLocation("tconstruct", "modifiable/multipart"));
@@ -109,21 +110,22 @@ public final class FirstUseCues {
 
     /** Called after the server accepts a movement packet, not from a player tick. */
     public static void moved(ServerPlayer player) {
-        BlockPos last = LAST_PROXIMITY_CHECK.get(player.getUUID());
-        BlockPos now = player.blockPosition();
-        if (last == null || last.distManhattan(now) >= 3) inspectProximity(player, false);
+        inspectProximity(player, false);
     }
 
     private static void inspectProximity(ServerPlayer player, boolean force) {
+        if (!ThreadDefinitions.INSTANCE.contains(FONT_BUDGET_CUE)) return;
         BlockPos center = player.blockPosition();
         BlockPos last = LAST_PROXIMITY_CHECK.get(player.getUUID());
         if (!force && last != null && last.distManhattan(center) < 3) return;
         LAST_PROXIMITY_CHECK.put(player.getUUID(), center.immutable());
-        if (ThreadPlayerState.get(player).known.contains("font_trip_time_budget")) return;
+        if (ThreadPlayerState.get(player).known.contains(FONT_BUDGET_CUE)) return;
+        var level = player.serverLevel();
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-4, -2, -4), center.offset(4, 2, 4))) {
-            ResourceLocation key = ForgeRegistries.BLOCKS.getKey(player.serverLevel().getBlockState(pos).getBlock());
+            if (!level.hasChunkAt(pos)) continue;
+            ResourceLocation key = ForgeRegistries.BLOCKS.getKey(level.getBlockState(pos).getBlock());
             if (key != null && key.toString().equals("timed_expeditions:dimensional_font")) {
-                once(player, "font_trip_time_budget", "font_approach", "first");
+                once(player, FONT_BUDGET_CUE, "font_approach", "first");
                 break;
             }
         }

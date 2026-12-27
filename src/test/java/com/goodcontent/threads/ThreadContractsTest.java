@@ -69,6 +69,39 @@ final class ThreadContractsTest {
  @Test void oldSchemaIsNotMigratedAndIndependentStateSharesNothing(){
   var legacy=new CompoundTag();legacy.putInt("schema",4);assertTrue(ThreadPlayerState.fromTag(legacy).known.isEmpty());var a=new ThreadPlayerState();var b=new ThreadPlayerState();a.discover(id(),"native","job:1","",0);assertTrue(b.known.isEmpty());
  }
+ @Test void unsupportedPlayerRowsNeverReachEitherPersistenceWriter(){
+  for(var raw:List.<net.minecraft.nbt.Tag>of(net.minecraft.nbt.StringTag.valueOf("foreign"),futureSchema())){
+   var state=ThreadPlayerState.fromTag(raw);assertFalse(state.writable());
+   state.enterGeneration(2);assertFalse(state.discover(id(),"native","job:1","",0));assertFalse(state.markRead(id()));
+   state.persist(tag->fail("unreadable row would be overwritten"));
+  }
+  var fresh=ThreadPlayerState.fromTag(null);assertTrue(fresh.writable());
+  fresh.persist(tag->assertEquals(1,tag.getInt("schema")));
+ }
+ private static CompoundTag futureSchema(){var tag=new CompoundTag();tag.putInt("schema",9);tag.putString("future","keep");return tag;}
+ @Test void exhaustedSavedCountersRetainOrderAndCannotWrapOnDiscovery(){
+  var state=new ThreadPlayerState();var first=ThreadArt.IDS.get(0);var second=ThreadArt.IDS.get(1);var third=ThreadArt.IDS.get(2);
+  assertTrue(state.discover(first,"native","job:1","",0));assertTrue(state.discover(second,"native","job:2","",0));
+  var tag=state.toTag();tag.putLong("nextOrder",Long.MAX_VALUE);
+  tag.getCompound("discoveryOrder").putLong(first,Long.MAX_VALUE-2);
+  tag.getCompound("discoveryOrder").putLong(second,Long.MAX_VALUE);
+  tag.getCompound("generationCounts").putInt(first,Integer.MAX_VALUE);
+  var restored=ThreadPlayerState.fromTag(tag);restored.enterGeneration(1);
+  assertTrue(restored.discover(third,"native","job:3","",1));assertTrue(restored.discover(first,"native","job:4","",1));
+  assertEquals(1L,restored.discoveryOrder.get(first));assertEquals(2L,restored.discoveryOrder.get(second));
+  assertEquals(3L,restored.discoveryOrder.get(third));assertEquals(Integer.MAX_VALUE,restored.generationCounts.get(first));
+  assertEquals(restored.discoveryOrder,ThreadPlayerState.fromTag(restored.toTag()).discoveryOrder);
+ }
+ @Test void catalogueAcceptsOnlyPacketSizedArt()throws Exception{
+  var root=JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/threads/threads/catalogue.json"))).getAsJsonObject();
+  var row=root.getAsJsonArray("threads").get(0).getAsJsonObject().deepCopy();
+  row.addProperty("art","threads:"+"a".repeat(120));assertEquals(128,ThreadDefinition.parse(row).art().toString().length());
+  row.addProperty("art","threads:"+"a".repeat(121));assertThrows(IllegalArgumentException.class,()->ThreadDefinition.parse(row));
+ }
+ @Test void contextForPersistedJobMetadataHasABoundedCompleteUnicodePrefix(){
+  String space="a".repeat(255);String bounded=ThreadSignals.boundedContext(space+"🧵"+"b".repeat(200_000));
+  assertEquals(space,bounded);assertEquals("",ThreadSignals.boundedContext(null));
+ }
  @Test void oldestDiscoveryOrderSurvivesLaterGenerationRepeat(){
   var s=new ThreadPlayerState();String first=ThreadArt.IDS.get(3),second=ThreadArt.IDS.get(0);s.discover(first,"native","job:1","",0);s.discover(second,"native","job:2","",0);s.enterGeneration(1);s.discover(first,"native","job:3","",1);assertEquals(1L,s.discoveryOrder.get(first));assertEquals(2L,s.discoveryOrder.get(second));
  }

@@ -33,7 +33,9 @@ public record ThreadRecipeReference(String id, boolean recipe) {
         return refs.stream().map(ref -> {
             ItemStack stack = ref.recipe ? recipes.apply(new ResourceLocation(ref.id))
                 : new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(ref.id)));
-            return stack.isEmpty() ? null : new ThreadItemPreview(stack, ref.recipe ? ref.id : "");
+            // The native packet represents item count as a signed byte; an
+            // unrepresentable optional icon must not break the entire deck sync.
+            return ThreadItemPreview.supports(stack) ? new ThreadItemPreview(stack, ref.recipe ? ref.id : "") : null;
         }).filter(java.util.Objects::nonNull).toList();
     }
 }

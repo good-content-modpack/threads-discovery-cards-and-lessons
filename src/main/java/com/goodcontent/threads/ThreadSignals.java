@@ -20,8 +20,9 @@ public final class ThreadSignals {
   }
   if(!server.isSameThread()){server.execute(()->emit(server,owner,type,value,correlation,context));
    if(PlaytestDiagnostics.LOG.enabled("signals"))PlaytestDiagnostics.LOG.event("signals","thread.signal","server","queued","server_dispatch_submitted",null);return;}
-  String detail=context==null?"":context.substring(0,Math.min(256,context.length()));
-  var state=ThreadPlayerState.get(server,owner);state.enterGeneration(ThreadPlayerState.currentGeneration(server));boolean changed=false;boolean matched=false;
+  String detail=boundedContext(context);
+  var state=ThreadPlayerState.get(server,owner);if(!enterCurrentGeneration(server,state))return;
+  boolean changed=false;boolean matched=false;
   for(var d:ThreadDefinitions.INSTANCE.all())for(var route:d.discoveryRoutes())if(route.type().equals(type)&&matches(route.value(),value)){
    matched=true;changed|=state.discover(d.id(),route.id(),correlation,detail,state.generation);break;
   }
@@ -30,9 +31,26 @@ public final class ThreadSignals {
   if(PlaytestDiagnostics.LOG.enabled("signals"))PlaytestDiagnostics.LOG.event("signals","thread.credit","server","saved","state_backend_updated",()->PlaytestLog.fields("type",type,"generation",state.generation));
   var player=server.getPlayerList().getPlayer(owner);if(player!=null)deliver(player);
  }
- public static void login(ServerPlayer player){var state=ThreadPlayerState.get(player);state.enterGeneration(ThreadPlayerState.currentGeneration(player.server));state.save(player);deliver(player);}
+ public static boolean login(ServerPlayer player){
+  var state=ThreadPlayerState.get(player);
+  if(!enterCurrentGeneration(player.server,state))return false;
+  state.save(player);deliver(player);return true;
+ }
+ private static boolean enterCurrentGeneration(MinecraftServer server,ThreadPlayerState state){
+  if(!state.writable())return false;
+  try{
+   long current=ThreadPlayerState.currentGeneration(server);
+   if(current<state.generation){state.suspendWrites();return false;} // a rolled-back world may not rewrite newer history
+   state.enterGeneration(current);return true;
+  }catch(IllegalStateException failure){
+   if(!(failure.getCause() instanceof java.io.IOException))throw failure;
+   state.suspendWrites();
+   com.mojang.logging.LogUtils.getLogger().warn("Cannot load the current Threads generation",failure);return false;
+  }
+ }
  public static void deliver(ServerPlayer player){
   var state=ThreadPlayerState.get(player);
+  if(!state.writable())return;
   int pending=state.pendingNotices.size();int notices=0;
   for(String id:state.pendingNotices){
    var d=ThreadDefinitions.INSTANCE.get(id);
@@ -44,10 +62,16 @@ public final class ThreadSignals {
     Component.translatable("message.threads.thread_reader_hint",Component.keybind("key.threads.open_reader")),
     d.aspect()==null?d.topic().color():d.aspect().color()));notices++;
   }
-  ThreadNetwork.sync(player,false);
+  ThreadNetwork.sync(player);
   state.pendingNotices.clear();state.save(player);
   final int submitted=notices;
   if(pending>0&&PlaytestDiagnostics.LOG.enabled("delivery"))PlaytestDiagnostics.LOG.event("delivery","thread.delivery","server","submitted",SignalObservation.deliveryReason(submitted),()->PlaytestLog.fields("pending_processed",pending,"notices_submitted",submitted,"generation",state.generation));
+ }
+ public static String boundedContext(String context){
+  if(context==null)return "";
+  if(context.length()<=256)return context;
+  int end=Character.isHighSurrogate(context.charAt(255))?255:256;
+  return context.substring(0,end);
  }
  private static boolean matches(String expected,String actual){if(expected.equals("*"))return true;return Arrays.asList(expected.split("\\|",-1)).contains(actual);}
 }

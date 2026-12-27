@@ -74,6 +74,16 @@ final class EarlyTeachingTest {
         assertTrue(java.util.Collections.disjoint(types,Set.of("spirit_acquired","depth_pressure","trace_return","deaths_door","straw_acquired","depth_warning","spirit_market_contact")));
         assertFalse(ThreadArt.BY_ID.containsKey("font_trip_time_budget"));
     }
+    @Test void absentFontBudgetCueDoesNotStartAProximityScanOrLoadChunks() throws Exception {
+        assertFalse(ThreadDefinitions.INSTANCE.contains("font_trip_time_budget"));
+        String source = Files.readString(Path.of("src/main/java/com/goodcontent/threads/FirstUseCues.java"));
+        int handler = source.indexOf("private static void inspectProximity(");
+        int admission = source.indexOf("if (!ThreadDefinitions.INSTANCE.contains(FONT_BUDGET_CUE)) return;", handler);
+        int scan = source.indexOf("BlockPos.betweenClosed(", handler);
+        int loaded = source.indexOf("if (!level.hasChunkAt(pos)) continue;", handler);
+        int read = source.indexOf("level.getBlockState(pos)", handler);
+        assertTrue(handler >= 0 && admission > handler && scan > admission && loaded > scan && read > loaded);
+    }
     @Test void onlyTheEightSelectedCardsAreActive() {
         var catalogue = ThreadDefinitions.INSTANCE;
         assertEquals(java.util.List.of("choose_return_point", "sharp_edge", "first_hand_axe", "start_tinkers_tools",

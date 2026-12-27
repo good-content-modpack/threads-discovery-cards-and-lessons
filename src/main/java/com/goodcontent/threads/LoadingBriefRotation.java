@@ -30,11 +30,10 @@ final class LoadingBriefRotation {
         var valid = new LinkedHashSet<String>();
         briefs.forEach(brief -> valid.add(brief.id()));
         var seen = new LinkedHashSet<String>();
-        state.seen().stream().filter(valid::contains).forEach(seen::add);
+        seen.addAll(state.seen()); // catalogue changes must not erase past lesson history
         String last = valid.contains(state.last()) ? state.last() : "";
         for (String id : viewed) {
             if (!valid.contains(id)) continue;
-            if (seen.size() >= valid.size()) seen.clear();
             seen.add(id);
             last = id;
         }

@@ -16,6 +16,8 @@ final class LearningLevelLoadingScreen extends net.minecraft.client.gui.screens.
         this.session = session;
     }
 
+    LoadingBriefSession session() { return session; }
+
     @Override
     protected void init() {
         var layout = LoadingBriefBackdropLayout.calculate(width, height, true);

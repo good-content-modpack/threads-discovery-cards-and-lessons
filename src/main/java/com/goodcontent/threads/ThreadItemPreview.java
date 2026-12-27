@@ -7,12 +7,14 @@ import net.minecraft.world.item.ItemStack;
 /** A defensive copy of a native result, optionally focused on its exact EMI recipe. */
 public record ThreadItemPreview(ItemStack stack, String recipeId) {
     public ThreadItemPreview {
-        if (stack == null || stack.isEmpty() || recipeId == null || recipeId.length() > 128
+        if (!supports(stack) || recipeId == null || recipeId.length() > 128
             || !recipeId.isEmpty() && (ResourceLocation.tryParse(recipeId) == null
                 || ResourceLocation.tryParse(recipeId).getPath().isEmpty()))
             throw new IllegalArgumentException("invalid item preview");
         stack = stack.copy();
     }
+    static boolean supports(ItemStack stack) { return stack != null && !stack.isEmpty() && supportsCount(stack.getCount()); }
+    static boolean supportsCount(int count) { return count > 0 && count <= Byte.MAX_VALUE; }
     @Override public ItemStack stack() { return stack.copy(); }
     void encode(FriendlyByteBuf buffer) { buffer.writeItem(stack); buffer.writeUtf(recipeId, 128); }
     static ThreadItemPreview decode(FriendlyByteBuf buffer) { return new ThreadItemPreview(buffer.readItem(), buffer.readUtf(128)); }

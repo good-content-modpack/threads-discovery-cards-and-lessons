@@ -31,6 +31,15 @@ final class LoadingBriefExposureTest {
         assertFalse(session.markDisplayed());
     }
 
+    @Test void revisitingExhaustedRotationNeverUnreadsOtherLessons() {
+        var all = LoadingBriefRotation.commit(empty, List.of(first.id(), second.id()), lessons);
+        var updated = LoadingBriefRotation.commit(all, List.of(first.id()), lessons);
+        assertEquals(Set.of(first.id(), second.id()), updated.seen());
+        assertEquals(second, LoadingBriefRotation.select(lessons, updated));
+        var temporarilySmaller = LoadingBriefRotation.commit(updated, List.of(first.id()), List.of(first));
+        assertEquals(updated.seen(), temporarilySmaller.seen());
+    }
+
     @Test void selectingOrSkippingAPageWithoutDrawingDoesNotMarkIt() {
         var session = new LoadingBriefSession(lessons, empty);
         session.move(1);

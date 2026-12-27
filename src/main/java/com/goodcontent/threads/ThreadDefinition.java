@@ -14,6 +14,7 @@ public record ThreadDefinition(String id,String conceptId,String owner,String ti
   bounded(shortTitle,24,"short title");
   if(!conceptId.matches("[a-z0-9_.]{3,80}")||!owner.matches("[a-z0-9_.-]{1,80}"))throw new IllegalArgumentException("invalid thread ownership");
   if(topic==null||art==null||order<1||order>53)throw new IllegalArgumentException("invalid thread identity");
+  ThreadPacketValidation.resource(art.toString(),"art");
   bounded(event,MAX_TEXT,"event");bounded(cause,MAX_TEXT,"cause");bounded(action,MAX_TEXT,"action");
   recipeItems=List.copyOf(recipeItems);
   if(recipeItems.size()>8||recipeItems.stream().distinct().count()!=recipeItems.size())throw new IllegalArgumentException("invalid recipe items");

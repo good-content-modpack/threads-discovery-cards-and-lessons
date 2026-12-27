@@ -22,29 +22,24 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = LearningSurfaces.MOD_ID, value = Dist.CLIENT)
 public final class LoadingLessonClient {
     private static LoadingBriefSession currentBriefs;
+    private static net.minecraft.client.gui.screens.Screen attachedScreen;
 
     private LoadingLessonClient() {}
 
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         var minecraft = Minecraft.getInstance();
-        if (currentBriefs != null && minecraft.player != null
-                && minecraft.level != null && minecraft.screen == null) discardBrief();
+        if (currentBriefs != null && !isLoadingScreen(minecraft.screen)) discardBrief();
     }
 
     @SubscribeEvent public static void opening(ScreenEvent.Opening event) {
         if (event.getNewScreen() instanceof LevelLoadingScreen levelLoading
                 && !(levelLoading instanceof LearningLevelLoadingScreen)
                 && Minecraft.getInstance().level == null) {
-            if (currentBriefs == null) beginBrief();
             var progress = ((LevelLoadingScreenAccessor) levelLoading).learningSurfaces$progressListener();
-            event.setNewScreen(new LearningLevelLoadingScreen(progress, currentBriefs));
-            return;
-        }
-        if (isLoadingScreen(event.getNewScreen())) {
-            if (event.getNewScreen() instanceof ConnectScreen || currentBriefs == null) beginBrief();
-        } else if (event.getNewScreen() != null && Minecraft.getInstance().player == null) {
-            discardBrief();
+            // Opening can be canceled by another subscriber. Nothing is published
+            // or discarded until the selected screen actually initializes.
+            event.setNewScreen(new LearningLevelLoadingScreen(progress, currentBriefs == null ? newBrief() : currentBriefs));
         }
     }
 
@@ -53,16 +48,23 @@ public final class LoadingLessonClient {
     }
 
     @SubscribeEvent public static void screen(ScreenEvent.Init.Post event) {
-        if (currentBriefs == null || !isLoadingScreen(event.getScreen())
-                || event.getScreen() instanceof LearningLevelLoadingScreen) return;
-        var layout = LoadingBriefBackdropLayout.calculate(event.getScreen().width, event.getScreen().height,
-            false, nativeControlRows(event.getScreen()));
+        var screen = event.getScreen();
+        if (!isLoadingScreen(screen)) return;
+        if (screen instanceof LearningLevelLoadingScreen authored) {
+            attachedScreen = screen;
+            currentBriefs = authored.session();
+            return;
+        }
+        if (currentBriefs == null || screen instanceof ConnectScreen && screen != attachedScreen) currentBriefs = newBrief();
+        attachedScreen = screen;
+        var session = currentBriefs;
+        var layout = LoadingBriefBackdropLayout.calculate(screen.width, screen.height, false, nativeControlRows(screen));
         event.addListener(Button.builder(Component.translatable("screen.threads.loading_previous"),
-                button -> currentBriefs.move(-1))
-            .bounds(event.getScreen().width / 2 - 92, layout.controlsY(), 88, 20).build());
+                button -> session.move(-1))
+            .bounds(screen.width / 2 - 92, layout.controlsY(), 88, 20).build());
         event.addListener(Button.builder(Component.translatable("screen.threads.loading_next"),
-                button -> currentBriefs.move(1))
-            .bounds(event.getScreen().width / 2 + 4, layout.controlsY(), 88, 20).build());
+                button -> session.move(1))
+            .bounds(screen.width / 2 + 4, layout.controlsY(), 88, 20).build());
     }
 
     private static void drawOutlinedCentered(GuiGraphics graphics, Component text, int centerX, int y,
@@ -89,15 +91,17 @@ public final class LoadingLessonClient {
         return screen instanceof ConnectScreen ? 2 : 1;
     }
 
-    private static void beginBrief() {
+    private static LoadingBriefSession newBrief() {
         // Browsing artwork must not read or advance the Threads lesson history.
-        currentBriefs = new LoadingBriefSession(LoadingBriefs.INSTANCE.all(),
+        var session = new LoadingBriefSession(LoadingBriefs.INSTANCE.all(),
             new LoadingBriefRotation.State(java.util.Set.of(), ""));
-        currentBriefs.move(java.util.concurrent.ThreadLocalRandom.current().nextInt(currentBriefs.size()));
+        session.move(java.util.concurrent.ThreadLocalRandom.current().nextInt(session.size()));
+        return session;
     }
 
     private static void discardBrief() {
         currentBriefs = null;
+        attachedScreen = null;
     }
 
     static void renderWorldGenerationBrief(GuiGraphics graphics, LoadingBriefSession session, int progress,

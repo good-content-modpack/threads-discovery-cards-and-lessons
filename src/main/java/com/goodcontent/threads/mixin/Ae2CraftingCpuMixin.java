@@ -26,7 +26,7 @@ public abstract class Ae2CraftingCpuMixin {
         if (!cir.getReturnValue().successful()) return;
         threads$owner = source.player().map(p -> p.getUUID()).orElse(null);
         threads$job = UUID.randomUUID().toString();
-        threads$result = plan.finalOutput().what().getDisplayName().getString();
+        threads$result = ThreadSignals.boundedContext(plan.finalOutput().what().getDisplayName().getString());
     }
     @Inject(method = "finishJob", at = @At("HEAD"), remap = false)
     private void threads$finished(boolean success, CallbackInfo ci) {
@@ -49,7 +49,9 @@ public abstract class Ae2CraftingCpuMixin {
     @Inject(method = "readFromNBT", at = @At("TAIL"), remap = false)
     private void threads$load(CompoundTag tag, CallbackInfo ci) {
         var job = tag.getCompound("ThreadsJob");
-        threads$owner = job.hasUUID("owner") ? job.getUUID("owner") : null;
-        threads$job = job.getString("operation"); threads$result = job.getString("result");
+        threads$job = job.getString("operation");
+        threads$owner = job.hasUUID("owner") && com.goodcontent.threads.ThreadPlayerState.validCorrelation(threads$job)
+                ? job.getUUID("owner") : null;
+        threads$result = ThreadSignals.boundedContext(job.getString("result"));
     }
 }

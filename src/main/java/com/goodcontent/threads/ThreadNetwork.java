@@ -12,12 +12,13 @@ import java.util.*;
 import java.util.function.Supplier;
 
 public final class ThreadNetwork {
-    private static final String VERSION="3";
+    private static final String VERSION="4";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(LearningSurfaces.MOD_ID,"threads"),()->VERSION,VERSION::equals,VERSION::equals);
+    private static final ThreadOpenDeckCache<List<Card>> OPEN_DECKS=new ThreadOpenDeckCache<>();
     private static int messageId;
     private ThreadNetwork(){}
     public static void register(){CHANNEL.messageBuilder(HintContext.class,messageId++,NetworkDirection.PLAY_TO_CLIENT).encoder(HintContext::encode).decoder(HintContext::decode).consumerMainThread(HintContext::handle).add();CHANNEL.messageBuilder(Sync.class,messageId++,NetworkDirection.PLAY_TO_CLIENT).encoder(Sync::encode).decoder(Sync::decode).consumerMainThread(Sync::handle).add();CHANNEL.messageBuilder(Action.class,messageId++,NetworkDirection.PLAY_TO_SERVER).encoder(Action::encode).decoder(Action::decode).consumerMainThread(Action::handle).add();CHANNEL.messageBuilder(DeathContext.class,messageId++,NetworkDirection.PLAY_TO_CLIENT).encoder(DeathContext::encode).decoder(DeathContext::decode).consumerMainThread(DeathContext::handle).add();}
-    // Keep v3 packet IDs and consume legacy context messages from older servers without displaying advice.
+    // Keep reserved context packet IDs without reviving the retired advice paths.
     public record DeathContext(UUID player, String context) {
         void encode(FriendlyByteBuf buffer) { buffer.writeUUID(player); buffer.writeUtf(context, 16); }
         static DeathContext decode(FriendlyByteBuf buffer) { return new DeathContext(buffer.readUUID(), buffer.readUtf(16)); }
@@ -31,12 +32,37 @@ public final class ThreadNetwork {
         static HintContext decode(FriendlyByteBuf b){return new HintContext(b.readUUID(),b.readUtf(64));}
         static void handle(HintContext m,Supplier<NetworkEvent.Context> c){c.get().setPacketHandled(true);}
     }
-    public static void sync(ServerPlayer player,boolean open){var state=ThreadPlayerState.get(player);var cards=ThreadDefinitions.INSTANCE.known(state).stream().map(d->card(d,state,player)).toList();CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new Sync(open,cards));}
+    public static void sync(ServerPlayer player){
+        var cards=deck(player);
+        OPEN_DECKS.remember(player,player.server.getTickCount(),cards);
+        sendDeck(player,0,cards);
+    }
+    static void forgetOpenDeck(ServerPlayer player){OPEN_DECKS.forget(player);}
+    private static List<Card> deck(ServerPlayer player){
+        var state=ThreadPlayerState.get(player);
+        return ThreadDefinitions.INSTANCE.known(state).stream().map(d->card(d,state,player)).toList();
+    }
+    private static void sendDeck(ServerPlayer player,long openToken,List<Card> cards){
+        CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new Sync(openToken,cards));
+    }
+    private static void open(ServerPlayer player,long token){
+        var cards=OPEN_DECKS.get(player,player.server.getTickCount(),()->deck(player));
+        sendDeck(player,token,cards);
+    }
     private static Card card(ThreadDefinition d,ThreadPlayerState s,ServerPlayer player){var doorway=d.doorway();return new Card(d.id(),d.conceptId(),d.title(),d.topic().id(),d.order(),d.aspect()==null?"":d.aspect().id().toString(),d.art().toString(),true,s.unread.contains(d.id()),s.discovered.contains(d.id()),d.event(),d.cause(),d.action(),ThreadRecipeReference.resolve(d.recipeItems(),player.server.getRecipeManager(),player.server.registryAccess()),doorway==null?"":doorway.type(),doorway==null?"":doorway.target(),s.generationCounts.getOrDefault(d.id(),0),s.firstGeneration.getOrDefault(d.id(),-1L),s.lastGeneration.getOrDefault(d.id(),-1L),s.discoveryOrder.getOrDefault(d.id(),0L),s.contexts.getOrDefault(d.id(),""));}
     public static void request(String action,String thread){DistExecutor.unsafeRunWhenOn(Dist.CLIENT,()->()->ClientAccess.send(action,thread));}
 
     private static final class ClientAccess{
-        private static void send(String action,String thread){if(net.minecraft.client.Minecraft.getInstance().getConnection()!=null)CHANNEL.sendToServer(new Action(action,thread));}
+        private static void send(String action,String thread){
+            var minecraft=net.minecraft.client.Minecraft.getInstance();
+            if(minecraft.getConnection()==null)return;
+            if(action.equals("open")){
+                long token=ThreadClient.beginOpen(minecraft);
+                if(token==0)return;
+                thread=Long.toString(token);
+            }
+            CHANNEL.sendToServer(new Action(action,thread));
+        }
     }
 
     public record Card(String id,String conceptId,String title,String topic,int order,String aspect,String art,boolean known,boolean unread,boolean discovered,String event,String cause,String action,List<ThreadItemPreview> recipeItems,String doorwayType,String doorwayTarget,int generationCount,long firstGeneration,long lastGeneration,long discoveryOrder,String context){
@@ -44,11 +70,16 @@ public final class ThreadNetwork {
         void encode(FriendlyByteBuf b){b.writeUtf(id,48);b.writeUtf(conceptId,80);b.writeUtf(title,64);b.writeUtf(topic,16);b.writeVarInt(order);b.writeUtf(aspect,16);b.writeUtf(art,128);b.writeBoolean(known);b.writeBoolean(unread);b.writeBoolean(discovered);b.writeUtf(event,ThreadDefinition.MAX_TEXT);b.writeUtf(cause,ThreadDefinition.MAX_TEXT);b.writeUtf(action,ThreadDefinition.MAX_TEXT);b.writeCollection(recipeItems,(buffer,item)->item.encode(buffer));b.writeUtf(doorwayType,24);b.writeUtf(doorwayTarget,128);b.writeVarInt(generationCount);b.writeLong(firstGeneration);b.writeLong(lastGeneration);b.writeLong(discoveryOrder);b.writeUtf(context,256);}
         static Card decode(FriendlyByteBuf b){String id=b.readUtf(48),conceptId=b.readUtf(80),title=b.readUtf(64),topic=b.readUtf(16);int order=b.readVarInt();String aspect=b.readUtf(16),art=b.readUtf(128);boolean known=b.readBoolean(),unread=b.readBoolean(),discovered=b.readBoolean();String event=b.readUtf(ThreadDefinition.MAX_TEXT),cause=b.readUtf(ThreadDefinition.MAX_TEXT),action=b.readUtf(ThreadDefinition.MAX_TEXT);var items=b.readCollection(capacity->{if(capacity>8)throw new IllegalArgumentException("too many recipe items");return new ArrayList<ThreadItemPreview>(capacity);},ThreadItemPreview::decode);return new Card(id,conceptId,title,topic,order,aspect,art,known,unread,discovered,event,cause,action,items,b.readUtf(24),b.readUtf(128),b.readVarInt(),b.readLong(),b.readLong(),b.readLong(),b.readUtf(256));}
     }
-    public record Sync(boolean open,List<Card>cards){
-        public Sync{if(cards.size()>53)throw new IllegalArgumentException("too many thread entries");}
-        void encode(FriendlyByteBuf b){b.writeBoolean(open);writeCards(b,cards);}
-        static Sync decode(FriendlyByteBuf b){return new Sync(b.readBoolean(),readCards(b));}
-        static void handle(Sync m,Supplier<NetworkEvent.Context>c){c.get().enqueueWork(()->ThreadClient.receive(m));c.get().setPacketHandled(true);}
+    public record Sync(long openToken,List<Card>cards){
+        public Sync{if(openToken<0||cards.size()>53)throw new IllegalArgumentException("invalid thread sync");cards=List.copyOf(cards);}
+        void encode(FriendlyByteBuf b){b.writeVarLong(openToken);writeCards(b,cards);}
+        static Sync decode(FriendlyByteBuf b){return new Sync(b.readVarLong(),readCards(b));}
+        static void handle(Sync m,Supplier<NetworkEvent.Context>c){
+            var context=c.get();
+            var connection=context.getNetworkManager();
+            context.enqueueWork(()->ThreadClient.receive(m,connection));
+            context.setPacketHandled(true);
+        }
         private static void writeCards(FriendlyByteBuf b,List<Card>cards){if(cards.size()>53)throw new IllegalArgumentException("too many thread cards");b.writeVarInt(cards.size());cards.forEach(c->c.encode(b));}
         private static List<Card>readCards(FriendlyByteBuf b){int n=b.readVarInt();if(n<0||n>53)throw new IllegalArgumentException("invalid thread packet");var out=new ArrayList<Card>(n);var ids=new HashSet<String>();for(int i=0;i<n;i++){var card=Card.decode(b);if(!ids.add(card.id()))throw new IllegalArgumentException("duplicate thread card");out.add(card);}return List.copyOf(out);}
     }
@@ -56,21 +87,21 @@ public final class ThreadNetwork {
         void encode(FriendlyByteBuf b){b.writeUtf(action,16);b.writeUtf(thread,48);}static Action decode(FriendlyByteBuf b){return new Action(b.readUtf(16),b.readUtf(48));}
         static void handle(Action m,Supplier<NetworkEvent.Context>c){var player=c.get().getSender();c.get().enqueueWork(()->handle(player,m));c.get().setPacketHandled(true);}
         private static void handle(ServerPlayer player,Action action){
-            if(player==null)return;
-            if(action.action.equals("emi")){
-                if(!action.thread.matches("[a-z0-9_:./-]{1,48}"))return;
-                String token=player.getUUID()+":emi:"+player.server.getTickCount();
-                if(action.thread.equals("create:millstone")||action.thread.equals("create:mechanical_press"))
-                    ThreadSignals.emit(player,"emi_recipe_closed","root_machine",token);
-                if(action.thread.equals("prettypipes:pipe"))
-                    ThreadSignals.emit(player,"emi_recipe_closed","meteor_logistics",token);
+            if(player==null||!isReaderAction(action.action))return;
+            if(action.action.equals("open")){
+                long token = openToken(action.thread);
+                if(token>0)open(player,token);
                 return;
             }
-            if(!isReaderAction(action.action))return;
-            if(action.action.equals("open")){sync(player,true);return;}
             if(!ThreadDefinitions.INSTANCE.contains(action.thread))return;
             var state=ThreadPlayerState.get(player);if(!state.known.contains(action.thread))return;
-            if(state.markRead(action.thread)){state.save(player);sync(player,false);}
+            if(state.markRead(action.thread)){state.save(player);sync(player);}
+        }
+        static long openToken(String value) {
+            try {
+                long token = Long.parseLong(value);
+                return token > 0 && Long.toString(token).equals(value) ? token : 0;
+            } catch (NumberFormatException malformed) { return 0; }
         }
         static boolean isReaderAction(String action) { return action.equals("open") || action.equals("read"); }
     }
