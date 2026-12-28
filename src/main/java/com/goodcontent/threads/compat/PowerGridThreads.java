@@ -17,7 +17,7 @@ public final class PowerGridThreads {
             if (electricity == null || electricity.getConnections().values().stream().allMatch(java.util.Set::isEmpty)) continue;
             boolean powered = electricity.getExternalNodes().stream()
                 .anyMatch(n -> Math.abs(n.getCurrent()) > 0.0001 && Math.abs(n.getVoltage()) > 0.01);
-            if (powered) OperationOwners.completed(motor, "electric_complete", "generated_transmitted_consumed",
+            if (powered) OperationOwners.completed(motor, consumer, "electric_complete", "generated_transmitted_consumed",
                 "Connected electricity powered a completed press operation");
         }
     }

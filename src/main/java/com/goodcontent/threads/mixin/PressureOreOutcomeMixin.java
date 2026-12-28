@@ -22,7 +22,7 @@ public abstract class PressureOreOutcomeMixin {
  private NonNullList<ItemStack> threads$crafted(PressureChamberRecipe recipe,IItemHandler inventory,IntList slots,boolean simulate){
   var before=new HashMap<Integer,ItemStack>();if(!simulate)for(int slot:slots)if(slot>=0&&slot<inventory.getSlots())before.put(slot,inventory.getStackInSlot(slot).copy());
   var output=recipe.craftRecipe(inventory,slots,simulate);
-  if(!simulate)threads$prepared=before.entrySet().stream().anyMatch(e->OreProcessingEvidence.consumed(e.getValue(),inventory.getStackInSlot(e.getKey()))&&(OreProcessingEvidence.prepared(e.getValue())||OreProcessingEvidence.nativeRecipe(recipe.getId())));
+  if(!simulate)threads$prepared=before.entrySet().stream().anyMatch(e->OreProcessingEvidence.consumed(e.getValue(),inventory.getStackInSlot(e.getKey()))&&OreProcessingEvidence.prepared(e.getValue()));
   return output;
  }
  @Inject(method="giveOutput",at=@At("RETURN"),remap=false)

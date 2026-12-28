@@ -1,4 +1,5 @@
-import java.util.zip.ZipFile
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 plugins {
     idea
@@ -36,6 +37,16 @@ configurations[learningVisual.runtimeOnlyConfigurationName].extendsFrom(configur
 val packIntegration by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output + configurations.compileClasspath.get()
 }
+val packRouteProviderDir = providers.gradleProperty("packRouteProviderDir").map { file(it) }
+val packRouteProviderManifest = providers.gradleProperty("packRouteProviderManifest").map { file(it) }
+val packRouteRun = packRouteProviderDir.isPresent || packRouteProviderManifest.isPresent
+if (packRouteRun) {
+    require(packRouteProviderDir.isPresent && packRouteProviderManifest.isPresent) {
+        "Bind both -PpackRouteProviderDir and -PpackRouteProviderManifest for the opt-in provider fixture"
+    }
+    dependencies.add(packIntegration.runtimeOnlyConfigurationName,
+        fileTree(packRouteProviderDir.get()) { include("*.jar") })
+}
 
 minecraft {
     mappings("official", property("minecraft_version") as String)
@@ -70,8 +81,18 @@ minecraft {
             property("forge.enabledGameTestNamespaces", property("mod_id") as String)
             arg("--nogui")
         }
+        if (packRouteRun) create("packRouteGameTestServer") {
+            property("forge.enableGameTest", "true")
+            property("forge.gameTestServer", "true")
+            property("forge.enabledGameTestNamespaces", property("mod_id") as String)
+            mods { named(property("mod_id") as String) { source(packIntegration) } }
+            arg("--nogui")
+        }
     }
 }
+extra["packRouteRun"] = packRouteRun
+extra["packRouteProviderDir"] = packRouteProviderDir
+extra["packRouteProviderManifest"] = packRouteProviderManifest
 
 // CI and fresh-release builds provide verified runtime JARs explicitly.
 // Ordinary local builds retain the canonical sibling build/libs convention.
@@ -85,8 +106,14 @@ fun betterContentJar(repository: String, artifact: String): java.io.File {
     return jar
 }
 
+val deathsDoorJar = betterContentJar("deaths-door-injuries-and-treatment", "deaths-door-injuries-and-treatment-1.0.0.jar")
 repositories {
-    flatDir { dirs("../deaths-door-injuries-and-treatment/build/libs") }
+    if (providers.gradleProperty("combinedDeathVisual").map(String::toBoolean).getOrElse(false)) {
+        exclusiveContent {
+            forRepository { flatDir { dirs(deathsDoorJar.parentFile) } }
+            filter { includeModule("com.goodcontent", "deaths-door-injuries-and-treatment") }
+        }
+    }
     maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
     maven("https://maven.minecraftforge.net")
     maven("https://harleyoconnor.com/maven")
@@ -99,7 +126,7 @@ repositories {
 }
 
 val betterContentApiJars = files(
-    betterContentJar("deaths-door-injuries-and-treatment", "deaths-door-injuries-and-treatment-1.0.0.jar"),
+    deathsDoorJar,
     betterContentJar("pillager-scouts-and-hunting-parties", "pillager-scouts-and-hunting-parties-0.5.4.jar"),
     betterContentJar("lineage-world-succession-and-inheritance", "lineage-world-succession-and-inheritance-0.1.0.jar"),
     betterContentJar("timed-dimensional-expeditions", "timed-dimensional-expeditions-1.0.0.jar"),
@@ -125,7 +152,7 @@ val betterContentApiJars = files(
 dependencies {
     minecraft("net.minecraftforge:forge:${property("minecraft_version")}-${property("forge_version")}")
     implementation(files(betterContentJar("hud-notification-library", "hud-notification-library-1.0.1.jar")))
-    add(learningVisual.compileOnlyConfigurationName, files(betterContentJar("deaths-door-injuries-and-treatment", "deaths-door-injuries-and-treatment-1.0.0.jar")))
+    add(learningVisual.compileOnlyConfigurationName, files(deathsDoorJar))
     if (providers.gradleProperty("combinedDeathVisual").map(String::toBoolean).getOrElse(false)) {
         add(learningVisual.runtimeOnlyConfigurationName, fg.deobf("com.goodcontent:deaths-door-injuries-and-treatment:1.0.0"))
     }
@@ -190,24 +217,40 @@ tasks.withType<Jar>().configureEach {
     }
 }
 
+val compiledRefmap = layout.buildDirectory.file("tmp/compileJava/compileJava-refmap.json")
+val runtimeArchive = layout.buildDirectory.file("reobfJar/output.jar")
+val canonicalArchive = layout.buildDirectory.file("libs/${base.archivesName.get()}-$version.jar")
 tasks.named<Jar>("jar") {
+    destinationDirectory.set(layout.buildDirectory.dir("intermediate-jars"))
     dependsOn(tasks.named("compileJava"))
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from(layout.buildDirectory.file("tmp/compileJava/compileJava-refmap.json")) {
-        rename { "threads.refmap.json" }
-    }
+    from(compiledRefmap) { rename { "threads.refmap.json" } }
     finalizedBy("reobfJar")
 }
-
-val stageRuntimeJar by tasks.registering(Copy::class) {
-    group = "build"
-    description = "Stages the reobfuscated runtime jar into build/libs using the canonical release filename."
+tasks.named<Jar>("jarJar") { destinationDirectory.set(layout.buildDirectory.dir("intermediate-jars")) }
+val runtimeCheck = file("gradle/check-runtime-archive.py")
+val validateRuntimeArchive by tasks.registering(Exec::class) {
     dependsOn(tasks.named("reobfJar"))
-    mustRunAfter(tasks.named("jarJar"))
-    mustRunAfter(tasks.named("reobfJarJar"))
-    from(layout.buildDirectory.file("reobfJar/output.jar"))
-    into(layout.buildDirectory.dir("libs"))
-    rename { "${base.archivesName.get()}-$version.jar" }
+    inputs.files(runtimeArchive, compiledRefmap, runtimeCheck)
+    commandLine("python3", "-B", runtimeCheck, runtimeArchive.get().asFile, compiledRefmap.get().asFile)
+}
+val stageRuntimeJar by tasks.registering {
+    group = "build"
+    description = "Stages the verified reobfuscated runtime jar at its canonical filename."
+    dependsOn(validateRuntimeArchive)
+    inputs.file(runtimeArchive)
+    outputs.file(canonicalArchive)
+    doLast {
+        val target = canonicalArchive.get().asFile.toPath()
+        Files.createDirectories(target.parent)
+        val temporary = Files.createTempFile(target.parent, ".threads-runtime-", ".part")
+        try {
+            val source = runtimeArchive.get().asFile.toPath()
+            Files.copy(source, temporary, StandardCopyOption.REPLACE_EXISTING)
+            check(Files.mismatch(source, temporary) == -1L) { "Runtime copy differs from the reobfuscated artifact" }
+            Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } finally { Files.deleteIfExists(temporary) }
+    }
 }
 
 tasks.named("assemble") {
@@ -216,13 +259,17 @@ tasks.named("assemble") {
 
 // Source-only five-aspect compilation against current Physiology classes, not an
 // unapproved new runtime JAR. Normal release builds keep their existing dependencies.
-val physiologyCompileClasses = providers.gradleProperty("physiologyCompileClasses").orNull
-tasks.withType<JavaCompile>().configureEach {
-    options.release.set(17)
-    if (physiologyCompileClasses != null) {
-        val classes = file(physiologyCompileClasses)
-        require(classes.isDirectory) { "Missing current physiologyCompileClasses directory: $classes" }
-        classpath = files(classes) + classpath
+val physiologyCompileClasses = providers.gradleProperty("physiologyCompileClasses").map { file(it) }
+tasks.withType<JavaCompile>().configureEach { options.release.set(17) }
+tasks.register<JavaCompile>("compilePhysiologySourceCompatibility") {
+    description = "Checks the current Physiology API without compiling any shipping classes against it."
+    source(sourceSets.main.get().allJava)
+    classpath = files(physiologyCompileClasses) + sourceSets.main.get().compileClasspath
+    javaCompiler.set(tasks.named<JavaCompile>("compileJava").flatMap { it.javaCompiler })
+    options.compilerArgs.add("-proc:none")
+    destinationDirectory.set(layout.buildDirectory.dir("source-check/physiology/classes"))
+    doFirst {
+        require(physiologyCompileClasses.orNull?.isDirectory == true) { "Supply -PphysiologyCompileClasses=<compiled classes directory>" }
     }
 }
 
@@ -230,40 +277,26 @@ tasks.named<JavaCompile>("compileJava") {
     // Incremental javac can compile only non-Mixin sources and omit the generated refmap.
     // The staged JAR must always contain mappings for its accessor mixin.
     options.isIncremental = false
-    outputs.file(layout.buildDirectory.file("tmp/compileJava/compileJava-refmap.json"))
+    outputs.files(compiledRefmap, layout.buildDirectory.file("tmp/compileJava/compileJava-mappings.tsrg"))
 }
 
 tasks.test {
-    doFirst { systemProperty("threads.optionalCompileClasspath", configurations.compileClasspath.get().asPath) }
+    val optionalCompileClasspath = configurations.compileClasspath.get()
+    inputs.files(optionalCompileClasspath).withPropertyName("nativeHookClassBytes").withNormalizer(ClasspathNormalizer::class.java)
+    doFirst { systemProperty("threads.optionalCompileClasspath", optionalCompileClasspath.asPath) }
     useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
 }
 
-val verifyNoReflection by tasks.registering {
+val verifyNoReflection by tasks.registering(JavaExec::class) {
     group = "verification"
-    description = "Rejects Java/Kotlin source that uses runtime reflection."
-    val sourceTree = fileTree("src") {
-        include("**/*.java", "**/*.kt", "**/*.kts")
-    }
-    inputs.files(sourceTree)
-    doLast {
-        val forbidden = listOf(
-            "java.lang.reflect", "kotlin.reflect", "Class.forName(",
-            ".getDeclaredField(", ".getDeclaredMethod(", ".getDeclaredConstructor(",
-            ".getField(", ".getMethod(", ".setAccessible(", ".trySetAccessible(",
-            "Proxy.newProxyInstance(", "MethodHandles", "VarHandle", "sun.misc.Unsafe"
-        )
-        val violations = sourceTree.files.sorted().flatMap { source ->
-            source.readLines().mapIndexedNotNull { index, line ->
-                forbidden.firstOrNull(line::contains)?.let { token ->
-                    "${source.relativeTo(projectDir)}:${index + 1}: $token"
-                }
-            }
-        }
-        check(violations.isEmpty()) {
-            "Runtime reflection is forbidden:\n${violations.joinToString("\n")}"
-        }
-    }
+    description = "Rejects symbolic runtime reflection in compiled main, test and fixture classes."
+    val checkedClasses = files(sourceSets.map { it.output.classesDirs })
+    dependsOn(checkedClasses)
+    inputs.files(checkedClasses)
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("com.goodcontent.threads.ReflectionBoundary")
+    argumentProviders.add(CommandLineArgumentProvider { checkedClasses.files.sorted().map { it.absolutePath } })
 }
 
 tasks.named("check") {
@@ -293,28 +326,15 @@ tasks.register("verifyFull") {
 
 val verifyRuntimeJar by tasks.registering {
     group = "verification"
-    description = "Rejects a runtime JAR with a missing LevelLoadingScreen accessor refmap."
+    description = "Checks that the staged artifact is exactly the verified reobfuscated archive."
     dependsOn(stageRuntimeJar)
-
-    val runtimeJar = layout.buildDirectory.file("libs/${base.archivesName.get()}-$version.jar")
-    inputs.file(runtimeJar)
-
+    inputs.files(canonicalArchive, runtimeArchive)
     doLast {
-        ZipFile(runtimeJar.get().asFile).use { zip ->
-            val refmap = zip.getEntry("threads.refmap.json")
-                ?: throw GradleException("Runtime JAR is missing threads.refmap.json")
-            val refmapText = zip.getInputStream(refmap).bufferedReader().use { it.readText() }
-            check(refmapText.contains("LevelLoadingScreenAccessor") &&
-                refmapText.contains("\"progressListener\": \"f_96138_")) {
-                "Runtime refmap lacks the LevelLoadingScreen progress-listener accessor mapping"
-            }
+        check(Files.mismatch(canonicalArchive.get().asFile.toPath(), runtimeArchive.get().asFile.toPath()) == -1L) {
+            "Staged artifact is not the verified reobfuscated archive"
         }
     }
 }
-
-// Source-aware releases invoke stageRuntimeJar directly, without verifyFull.
-// Run its existing archive gate on every staged artifact, including incremental builds.
-stageRuntimeJar.configure { finalizedBy(verifyRuntimeJar) }
 
 tasks.processResources {
     val props = mapOf(

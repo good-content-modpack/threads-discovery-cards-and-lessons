@@ -6,6 +6,16 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WorldLifecycleThreadsTest {
+    @Test void reconnectReusesOrdinaryAndPendingRecordsWithoutAWrite() {
+        var first = WorldLifecycleThreads.nextVisit(new CompoundTag(), "lineage", 2);
+        assertFalse(first.getBoolean("pending"));
+        assertSame(first, WorldLifecycleThreads.nextVisit(first, "lineage", 2));
+        var pending = WorldLifecycleThreads.nextVisit(first, "lineage", 3);
+        assertTrue(pending.getBoolean("pending"));
+        assertSame(pending, WorldLifecycleThreads.nextVisit(pending, "lineage", 3));
+        assertNotSame(pending, WorldLifecycleThreads.nextVisit(pending, "different", 3));
+    }
+
     @Test void rolledBackWorldCannotReplaceNewerPendingVisit() {
         var first = WorldLifecycleThreads.nextVisit(new CompoundTag(), "lineage", 2);
         var pending = WorldLifecycleThreads.nextVisit(first, "lineage", 3);

@@ -49,6 +49,47 @@ final class ThreadContractsTest {
   var row=root.getAsJsonArray("threads").get(0).getAsJsonObject().deepCopy();row.addProperty("cause","");assertThrows(IllegalArgumentException.class,()->ThreadDefinition.parse(row));
   var missing=root.getAsJsonArray("threads").get(0).getAsJsonObject().deepCopy();missing.getAsJsonArray("discovery_routes").remove(0);assertThrows(IllegalArgumentException.class,()->ThreadDefinition.parse(missing));
  }
+ @Test void routeValuesMustBeAuthoredAndPreviewsUseCanonicalIdentity() throws Exception {
+  var root=JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/threads/threads/catalogue.json"))).getAsJsonObject();
+  var row=root.getAsJsonArray("threads").get(0).getAsJsonObject().deepCopy();
+  var route=row.getAsJsonArray("discovery_routes").get(0).getAsJsonObject();
+  route.remove("value");
+  assertThrows(IllegalArgumentException.class,()->ThreadDefinition.parse(row));
+  route.addProperty("value",false);
+  assertThrows(IllegalArgumentException.class,()->ThreadDefinition.parse(row));
+  route.addProperty("value","entered");
+  row.add("recipe_items",JsonParser.parseString("[\"stone\", \"minecraft:stone\"]"));
+  assertThrows(IllegalArgumentException.class,()->ThreadDefinition.parse(row));
+  assertEquals(new ThreadRecipeReference("minecraft:stone",false),new ThreadRecipeReference("stone",false));
+  assertThrows(IllegalArgumentException.class,()->new ThreadRecipeReference("a".repeat(119),false));
+  assertDoesNotThrow(()->ThreadPacketValidation.resource("threads:art", "art"));
+  assertThrows(IllegalArgumentException.class,()->ThreadPacketValidation.resource("", "art"));
+  assertThrows(IllegalArgumentException.class,()->ThreadPacketValidation.resource("threads:", "art"));
+ }
+ @Test void shutdownCheckpointSerializesConnectedTimeWithoutLogout(){
+  var data=new CompoundTag();var timer=OnboardingTimer.restore(data);
+  for(int i=0;i<500;i++)assertFalse(timer.tick(false));
+  for(int i=0;i<20;i++)assertFalse(timer.tick(true));
+  timer.checkpoint(data);
+  var restored=OnboardingTimer.restore(data.copy());
+  assertEquals(100,restored.remaining());
+  for(int i=0;i<99;i++)assertFalse(restored.tick(false));
+  assertTrue(restored.tick(false));assertFalse(restored.tick(false));
+ }
+ @Test void confirmedDormantHooksHaveNoRegistrationOrPackagedRoute() throws Exception {
+  var dir=Path.of("src/main/java/com/goodcontent/threads");
+  var hooks=Files.readString(dir.resolve("ProviderHooks.java"));
+  var lifecycle=Files.readString(dir.resolve("ThreadEvents.java"));
+  for(String disabled:List.of("SereneSeasonsThreads","CreatingSpaceThreads","TrainFuelThreads","WirelessReceiptThreads","TransmissionLossThreads","RelicsThreads","ArsNouveauThreads","WeatherTwoThreads"))
+   assertFalse(hooks.contains(disabled),disabled);
+  for(String disabled:List.of("LivingChangeTargetEvent","LivingDamageEvent","HostileCollision","CreatingSpaceThreads"))
+   assertFalse(lifecycle.contains(disabled),disabled);
+  var mixins=Files.readString(Path.of("src/main/resources/threads.mixins.json"));
+  for(String disabled:List.of("DynamicTreeFellingMixin","GoetySpellResultMixin","ArsUpdateCasterMixin"))assertFalse(mixins.contains(disabled),disabled);
+  for(String kept:List.of("CreatePressOutcomeMixin","Ae2CraftingCpuMixin","TinkerAlloyMixin"))assertTrue(mixins.contains(kept),kept);
+  var routes=ThreadArt.BY_ID.values().stream().flatMap(d->d.discoveryRoutes().stream()).map(ThreadDefinition.Route::type).toList();
+  for(String disabled:List.of("hostile_collision","train_fuel","wireless_message","transmission","tree_felled","soul_work"))assertFalse(routes.contains(disabled),disabled);
+ }
  @Test void oneOutcomeCompletesTeachingAndCountsOnlyOncePerGeneration(){
   var s=new ThreadPlayerState();assertTrue(s.discover(id(),"native","job:1","Iron ingot",0));
   assertTrue(s.known.contains(id()));assertTrue(s.unread.contains(id()));assertTrue(s.discovered.contains(id()));assertEquals(1,s.generationCounts.get(id()));

@@ -2,6 +2,7 @@ package com.goodcontent.threads;
 
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -15,11 +16,13 @@ public final class MenuSketchClient {
     private static ResourceLocation sketch;
 
     @SubscribeEvent public static void init(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof TitleScreen) || sketch != null) return;
-        var art = Minecraft.getInstance().getResourceManager().listResources("textures/gui/menu_sketches",
+        if (!(event.getScreen() instanceof TitleScreen)) return;
+        var resources = Minecraft.getInstance().getResourceManager();
+        if (sketch != null && resources.getResource(sketch).isPresent()) return;
+        var art = resources.listResources("textures/gui/menu_sketches",
             id -> id.getNamespace().equals(LearningSurfaces.MOD_ID) && id.getPath().endsWith(".png"))
             .keySet().stream().toList();
-        if (!art.isEmpty()) sketch = art.get(ThreadLocalRandom.current().nextInt(art.size()));
+        sketch = art.isEmpty() ? null : art.get(ThreadLocalRandom.current().nextInt(art.size()));
     }
 
     @SubscribeEvent public static void render(ScreenEvent.Render.Post event) {
@@ -29,10 +32,18 @@ public final class MenuSketchClient {
         int width = Math.round(512 * scale), height = Math.round(342 * scale);
         int x = Math.round(screen.width * .2675f) - width / 2;
         int y = (screen.height - height) / 2;
+        for (var child : screen.children()) {
+            if (child instanceof AbstractWidget widget && widget.visible && overlaps(x, y, width, height,
+                    widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight())) return;
+        }
         var graphics = event.getGuiGraphics();
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 400);
         graphics.blit(sketch, x, y, width, height, 0, 0, 512, 342, 512, 342);
         graphics.pose().popPose();
+    }
+
+    static boolean overlaps(int x, int y, int w, int h, int bx, int by, int bw, int bh) {
+        return bw > 0 && bh > 0 && x < bx + bw && bx < x + w && y < by + bh && by < y + h;
     }
 }

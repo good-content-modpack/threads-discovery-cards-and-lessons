@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -17,11 +18,11 @@ import java.util.function.*;
 public final class JournalVisualReview {
  private record Frame(String name,int scale,Supplier<Screen> screen,Consumer<Screen> action){}
  private static final List<Frame> frames=new ArrayList<>();
- private static int frame=-1,ticks;private static boolean capturing;
+ private static int frame=-1,ticks;private static boolean capturing,aborted;
  @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event){
   if(!Boolean.getBoolean("bc.learningVisual.journalOnly")||event.phase!=TickEvent.Phase.END)return;
-  var mc=Minecraft.getInstance();if(mc.getOverlay()!=null||mc.screen==null)return;
-  if(frame<0){if(++ticks<30)return;prepare();next();return;}
+  var mc=Minecraft.getInstance();if(!offline(mc)||mc.getOverlay()!=null||mc.screen==null)return;
+  if(frame<0){if(!(mc.screen instanceof TitleScreen)){ticks=0;return;}if(++ticks<30)return;prepare();next();return;}
   if(capturing)return;
   if(++ticks==2)frames.get(frame).action().accept(mc.screen);
   if(ticks<32)return;capturing=true;
@@ -29,8 +30,16 @@ public final class JournalVisualReview {
   System.out.println("JOURNAL_VISUAL screen="+mc.screen.width+"x"+mc.screen.height+" "+name);
   Screenshot.grab(mc.gameDirectory,name+".png",mc.getMainRenderTarget(),message->{System.out.println("JOURNAL_VISUAL captured "+name+" "+message.getString());mc.execute(JournalVisualReview::next);});
  }
+ private static boolean offline(Minecraft mc){
+  if(mc.getConnection()!=null || mc.level!=null || mc.getSingleplayerServer()!=null){
+   if(!aborted)System.out.println("JOURNAL_VISUAL aborted: connected client or world");
+   aborted=true;
+  }
+  return !aborted;
+ }
  private static void next(){
-  var mc=Minecraft.getInstance();if(++frame>=frames.size()){System.out.println("JOURNAL_VISUAL complete frames="+frames.size());mc.stop();return;}
+  var mc=Minecraft.getInstance();if(!offline(mc))return;
+  if(++frame>=frames.size()){System.out.println("JOURNAL_VISUAL complete frames="+frames.size());mc.stop();return;}
   var f=frames.get(frame);mc.options.guiScale().set(f.scale());mc.resizeDisplay();mc.setScreen(f.screen().get());ticks=0;capturing=false;
  }
  private static ThreadNetwork.Card card(ThreadDefinition d,boolean known,boolean unread,long order){var door=d.doorway();return new ThreadNetwork.Card(d.id(),d.conceptId(),d.title(),d.topic().id(),d.order(),d.aspect()==null?"":d.aspect().id(),d.art().toString(),known,known&&unread,known&&unread,known?d.event():"",known?d.cause():"",known?d.action():"",known?ThreadRecipeReference.resolve(d.recipeItems(), id -> net.minecraft.world.item.ItemStack.EMPTY):List.of(),!known||door==null?"":door.type(),!known||door==null?"":door.target(),known?1:0,known?0:-1,known?0:-1,order,"");}

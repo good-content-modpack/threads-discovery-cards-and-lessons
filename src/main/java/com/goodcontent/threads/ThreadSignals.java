@@ -11,7 +11,8 @@ import java.util.*;
 /** Authoritative outcome ingress. A route matches one completed native effect, never setup. */
 public final class ThreadSignals {
  private ThreadSignals(){}
- public static void emit(ServerPlayer player,String type,String value){emit(player,type,value,null,"");}
+ /** @deprecated A stable token identifying the committed operation is required; this overload cannot grant credit. */
+ @Deprecated public static void emit(ServerPlayer player,String type,String value){emit(player,type,value,null,"");}
  public static void emit(ServerPlayer player,String type,String value,String correlation){emit(player,type,value,correlation,"");}
  public static void emit(ServerPlayer player,String type,String value,String correlation,String context){if(player!=null)emit(player.server,player.getUUID(),type,value,correlation,context);}
  public static void emit(MinecraftServer server,UUID owner,String type,String value,String correlation,String context){
@@ -20,16 +21,36 @@ public final class ThreadSignals {
   }
   if(!server.isSameThread()){server.execute(()->emit(server,owner,type,value,correlation,context));
    if(PlaytestDiagnostics.LOG.enabled("signals"))PlaytestDiagnostics.LOG.event("signals","thread.signal","server","queued","server_dispatch_submitted",null);return;}
+  var routes=matchingRoutes(type,value);
+  if(routes.isEmpty()){
+   if(PlaytestDiagnostics.LOG.enabled("signals"))PlaytestDiagnostics.LOG.event("signals","thread.signal","server","unchanged",SignalObservation.unchangedReason(false),null);return;
+  }
   String detail=boundedContext(context);
   var state=ThreadPlayerState.get(server,owner);if(!enterCurrentGeneration(server,state))return;
-  boolean changed=false;boolean matched=false;
-  for(var d:ThreadDefinitions.INSTANCE.all())for(var route:d.discoveryRoutes())if(route.type().equals(type)&&matches(route.value(),value)){
-   matched=true;changed|=state.discover(d.id(),route.id(),correlation,detail,state.generation);break;
-  }
-  if(!changed){if(PlaytestDiagnostics.LOG.enabled("signals"))PlaytestDiagnostics.LOG.event("signals","thread.signal","server","unchanged",SignalObservation.unchangedReason(matched),null);return;}
+  boolean changed=false;
+  for(var entry:routes.entrySet())changed|=state.discover(entry.getKey(),entry.getValue(),correlation,detail,state.generation);
+  if(!changed){if(PlaytestDiagnostics.LOG.enabled("signals"))PlaytestDiagnostics.LOG.event("signals","thread.signal","server","unchanged",SignalObservation.unchangedReason(true),null);return;}
   state.save(server,owner);
   if(PlaytestDiagnostics.LOG.enabled("signals"))PlaytestDiagnostics.LOG.event("signals","thread.credit","server","saved","state_backend_updated",()->PlaytestLog.fields("type",type,"generation",state.generation));
   var player=server.getPlayerList().getPlayer(owner);if(player!=null)deliver(player);
+ }
+ private record RouteEntry(String card,ThreadDefinition.Route route){}
+ private static final class Routes {
+  static final Map<String,List<RouteEntry>> BY_TYPE=build();
+  private static Map<String,List<RouteEntry>> build(){
+   var table=new LinkedHashMap<String,List<RouteEntry>>();
+   for(var d:ThreadDefinitions.INSTANCE.all())for(var route:d.discoveryRoutes())
+    table.computeIfAbsent(route.type(),unused->new ArrayList<>()).add(new RouteEntry(d.id(),route));
+   table.replaceAll((ignored,entries)->List.copyOf(entries));return Map.copyOf(table);
+  }
+ }
+ static boolean tracksType(String type){return Routes.BY_TYPE.containsKey(type);}
+ static Map<String,String> matchingRoutes(String type,String value){
+  var candidates=Routes.BY_TYPE.get(type);
+  if(candidates==null)return Map.of();
+  var routes=new LinkedHashMap<String,String>();
+  for(var entry:candidates)if(matches(entry.route().value(),value))routes.putIfAbsent(entry.card(),entry.route().id());
+  return routes;
  }
  public static boolean login(ServerPlayer player){
   var state=ThreadPlayerState.get(player);
@@ -52,6 +73,7 @@ public final class ThreadSignals {
   var state=ThreadPlayerState.get(player);
   if(!state.writable())return;
   int pending=state.pendingNotices.size();int notices=0;
+  if(pending==0){ThreadNetwork.sync(player);return;}
   for(String id:state.pendingNotices){
    var d=ThreadDefinitions.INSTANCE.get(id);
    if(d==null)continue;

@@ -1,6 +1,7 @@
 package com.goodcontent.threads;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
@@ -16,7 +17,7 @@ final class PauseHintVisualScreen extends Screen {
         this.singleplayer = singleplayer;
     }
     @Override protected void init() {
-        addRenderableWidget(new StringWidget(0, 40, width, 9, title, font));
+        var titleWidget = addRenderableWidget(new StringWidget(0, 40, width, 9, title, font));
         int y = Math.round((height - 190) * 0.25f) + 50;
         full("Back to Game", y);
         pair("Advancements", "Statistics", y + 24);
@@ -24,13 +25,20 @@ final class PauseHintVisualScreen extends Screen {
         pair("Options...", singleplayer ? "Open to LAN" : "Player Reporting", y + 72);
         full("Mods", y + 96);
         full(singleplayer ? "Save and Quit to Title" : "Disconnect", y + 120);
-        addRenderableWidget(Button.builder(Component.literal("Threads"), b -> {}).bounds(width - 80, 8, 72, 20).build());
-        DeathHintClient.rememberPauseLayout(this);
+        var threads = addRenderableWidget(Button.builder(Component.literal("Threads"), b -> {}).bounds(width - 80, 8, 72, 20).build());
         // Check all authored copy with the real font, including current binding expansion.
         for (var candidate : DeathHints.INSTANCE.all()) {
             int lines = font.split(DeathHintClient.text(candidate), DeathHintLayout.textWidth(width)).size();
             if (!PauseHintLayout.calculate(height, y, y + 140, lines, font.lineHeight).fits())
                 throw new IllegalStateException("Pause tip does not fit: " + candidate.id() + " " + width + "x" + height);
+        }
+        int lines = font.split(DeathHintClient.text(hint), DeathHintLayout.textWidth(width)).size();
+        var layout = PauseHintLayout.calculate(height, y, y + 140, lines, font.lineHeight);
+        if (layout.shift() > 0) {
+            titleWidget.setY(layout.titleY());
+            children().forEach(child -> {
+                if (child instanceof AbstractButton button && button != threads) button.setY(button.getY() - layout.shift());
+            });
         }
     }
     private void full(String text, int y) {
@@ -42,7 +50,6 @@ final class PauseHintVisualScreen extends Screen {
     }
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, 0xFF191C21);
-        DeathHintClient.layoutPause(this, hint);
         super.render(graphics, mouseX, mouseY, partialTick);
         if (!DeathHintClient.renderHint(graphics, this, hint)) throw new IllegalStateException("Pause tip unexpectedly hidden");
     }

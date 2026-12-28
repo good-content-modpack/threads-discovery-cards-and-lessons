@@ -11,6 +11,6 @@ public final class TConstructThreads {
     }
     /** Ownership comes from constructing the controller, never inspecting alloyable tanks. */
     public static void alloyed(BlockEntity smeltery) {
-        OperationOwners.completed(smeltery, "alloy_cast", "tconstruct", "Component fluids became an alloy");
+        OperationOwners.workCompleted(smeltery, "Component fluids became an alloy");
     }
 }

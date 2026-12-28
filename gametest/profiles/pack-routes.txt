@@ -1,0 +1,8 @@
+found_tools_teach_the_owner_before_travel
+found_pick_and_loose_part_routes
+depth_pressure_and_warning_routes
+wild_cultivar_and_owned_harvest_routes
+thermal_food_route
+metabolic_episode_route
+spirit_acquisition_route
+font_transit_route

@@ -27,7 +27,7 @@ record LoadingBrief(
         if (!requiresMod.isEmpty() && !requiresMod.matches("[a-z][a-z0-9_]{1,63}")) {
             throw new IllegalArgumentException("invalid required mod");
         }
-        if (!category.matches("[A-Za-z ]{3,24}")) throw new IllegalArgumentException("invalid loading brief category");
+        if (category.isBlank() || !category.matches("[A-Za-z ]{3,24}")) throw new IllegalArgumentException("invalid loading brief category");
         if (headline.isBlank() || headline.length() > 54) throw new IllegalArgumentException("invalid loading brief headline");
         int words = body.trim().split("\\s+").length;
         if (body.isBlank() || words > 48) throw new IllegalArgumentException("loading brief body must contain 1-48 words");
@@ -40,16 +40,16 @@ record LoadingBrief(
 
     static LoadingBrief parse(JsonObject json) {
         return new LoadingBrief(
-            json.get("id").getAsString(),
-            json.get("concept_id").getAsString(),
-            json.get("owner").getAsString(),
-            json.has("related_thread") ? json.get("related_thread").getAsString() : "",
-            json.has("requires_mod") ? json.get("requires_mod").getAsString() : "",
-            json.get("category").getAsString(),
-            json.get("headline").getAsString(),
-            json.get("body").getAsString(),
-            json.get("action").getAsString(),
-            ResourceLocation.tryParse(json.get("art").getAsString())
+            LessonJson.string(json, "id"),
+            LessonJson.string(json, "concept_id"),
+            LessonJson.string(json, "owner"),
+            LessonJson.optionalString(json, "related_thread"),
+            LessonJson.optionalString(json, "requires_mod"),
+            LessonJson.string(json, "category"),
+            LessonJson.string(json, "headline"),
+            LessonJson.string(json, "body"),
+            LessonJson.string(json, "action"),
+            ResourceLocation.tryParse(LessonJson.string(json, "art"))
         );
     }
 }

@@ -13,12 +13,9 @@
   "mixins": [
     "ServerPlayerMovementMixin",
     "Ae2CraftingCpuMixin",
-    "ArsUpdateCasterMixin",
     "OccultismRitualBowlMixin",
     "TinkerAlloyMixin",
-    "DynamicTreeFellingMixin",
     "BloodAltarRecipeMixin",
-    "GoetySpellResultMixin",
     "MalumSpiritWorkMixin",
     "CreatePressOutcomeMixin",
     "CreateAssemblyOutcomeMixin",

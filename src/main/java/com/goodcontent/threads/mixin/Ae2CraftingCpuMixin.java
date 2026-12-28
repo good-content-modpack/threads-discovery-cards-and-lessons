@@ -49,9 +49,10 @@ public abstract class Ae2CraftingCpuMixin {
     @Inject(method = "readFromNBT", at = @At("TAIL"), remap = false)
     private void threads$load(CompoundTag tag, CallbackInfo ci) {
         var job = tag.getCompound("ThreadsJob");
-        threads$job = job.getString("operation");
-        threads$owner = job.hasUUID("owner") && com.goodcontent.threads.ThreadPlayerState.validCorrelation(threads$job)
-                ? job.getUUID("owner") : null;
+        threads$owner = job.hasUUID("owner") ? job.getUUID("owner") : null;
+        threads$job = threads$owner == null ? "" : job.getString("operation");
+        if (threads$owner != null && !com.goodcontent.threads.ThreadPlayerState.validCorrelation(threads$job))
+            threads$job = java.util.UUID.randomUUID().toString();
         threads$result = ThreadSignals.boundedContext(job.getString("result"));
     }
 }

@@ -31,9 +31,11 @@ public final class TipVisualReview {
         if (mc.getOverlay() != null || mc.screen == null || capturing) return;
         if (frame < 0) {
             if (++ticks < 30) return;
+            boolean menuOnly = Boolean.getBoolean("bc.learningVisual.menuOnly");
             for (int[] size : new int[][]{{960,3},{1280,3},{1280,2}}) {
                 int width=size[0],scale=size[1];String suffix=width+"-scale-"+scale;
                 frames.add(new Frame("menu-native-"+suffix,width,scale,()->new TitleScreen(false)));
+                if (menuOnly) continue;
                 frames.add(new Frame("pause-native-"+suffix,width,scale,()->new PauseScreen(true)));
                 for(String context:List.of("door_locked","injury_cure","sugar_crash")) {
                     var selected=DeathHintRotation.select(DeathHints.INSTANCE.all(),context,"pause",DeathHintRotation.State.empty(),id->true,new Random(38),Set.of());
@@ -41,7 +43,6 @@ public final class TipVisualReview {
                     frames.add(new Frame("pause-context-"+context+"-"+suffix,width,scale,()->new PauseHintVisualScreen(selected.hint(),true)));
                 }
             }
-            if(Boolean.getBoolean("bc.learningVisual.menuOnly"))frames.removeIf(f->!f.name().startsWith("menu-native-"));
             next();
             return;
         }

@@ -18,6 +18,7 @@ final class ThreadArt {
    return Collections.unmodifiableMap(out);
   }catch(java.io.IOException e){throw new IllegalStateException("Cannot read packaged card identities",e);}
  }
- static float itemIndex(String id){var definition=BY_ID.get(id);return definition==null?0:definition.order();}
+ // The item property clamps to [0,1]. Binary fractions match the generated model thresholds exactly.
+ static float itemIndex(String id){var definition=BY_ID.get(id);return definition==null?0:definition.order()/64f;}
  private ThreadArt(){}
 }

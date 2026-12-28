@@ -34,14 +34,10 @@ record DeathHint(String id, String conceptId, String pool, String text,
     }
 
     static DeathHint parse(JsonObject json) {
-        return new DeathHint(json.get("id").getAsString(), json.get("concept_id").getAsString(),
-            json.get("pool").getAsString(), json.get("text").getAsString(),
-            Set.copyOf(strings(json, "contexts")), Set.copyOf(strings(json, "required_mods")), strings(json, "sources"), Set.copyOf(strings(json,"surfaces")), Set.copyOf(strings(json,"requirements")));
-    }
-
-    private static List<String> strings(JsonObject json, String key) {
-        var result = new java.util.ArrayList<String>();
-        for (var item : json.getAsJsonArray(key)) result.add(item.getAsString());
-        return result;
+        return new DeathHint(LessonJson.string(json, "id"), LessonJson.string(json, "concept_id"),
+            LessonJson.string(json, "pool"), LessonJson.string(json, "text"),
+            Set.copyOf(LessonJson.strings(json, "contexts", false)), Set.copyOf(LessonJson.strings(json, "required_mods", true)),
+            LessonJson.strings(json, "sources", false), Set.copyOf(LessonJson.strings(json, "surfaces", false)),
+            Set.copyOf(LessonJson.strings(json, "requirements", true)));
     }
 }

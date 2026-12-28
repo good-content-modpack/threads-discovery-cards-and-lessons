@@ -10,16 +10,27 @@ import slimeknights.tconstruct.library.recipe.alloying.IAlloyTank;
 public abstract class TinkerAlloyMixin {
     @Shadow private MantleBlockEntity parent;
     @Shadow @Final private IAlloyTank alloyTank;
-    @Unique private String threads$before;
-    @Unique private String threads$fluids() {
-        StringBuilder result = new StringBuilder();
-        for (int i = 0; i < alloyTank.getTanks(); i++) result.append(alloyTank.getFluidInTank(i).writeToNBT(new net.minecraft.nbt.CompoundTag()));
-        return result.toString();
-    }
+    @Unique private java.util.List<net.minecraftforge.fluids.FluidStack> threads$before;
     @Inject(method = "doAlloy", at = @At("HEAD"), remap = false)
-    private void threads$before(CallbackInfo ci) { threads$before = threads$fluids(); }
+    private void threads$before(CallbackInfo ci) {
+        threads$before = null;
+        if (!(parent.getLevel() instanceof net.minecraft.server.level.ServerLevel)
+                || !com.goodcontent.threads.OperationOwners.hasWorkObserver()
+                || com.goodcontent.threads.OperationOwners.owner(parent) == null) return;
+        threads$before = new java.util.ArrayList<>(alloyTank.getTanks());
+        for (int i = 0; i < alloyTank.getTanks(); i++) threads$before.add(alloyTank.getFluidInTank(i).copy());
+    }
     @Inject(method = "doAlloy", at = @At("RETURN"), remap = false)
     private void threads$alloyed(CallbackInfo ci) {
-        if (!threads$before.equals(threads$fluids())) TConstructThreads.alloyed(parent);
+        var before = threads$before;
+        threads$before = null;
+        if (before == null) return;
+        if (before.size() != alloyTank.getTanks()) { TConstructThreads.alloyed(parent); return; }
+        for (int i = 0; i < before.size(); i++) {
+            var after = alloyTank.getFluidInTank(i);
+            if (before.get(i).getAmount() != after.getAmount() || !before.get(i).isFluidEqual(after)) {
+                TConstructThreads.alloyed(parent); return;
+            }
+        }
     }
 }

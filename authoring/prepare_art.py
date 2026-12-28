@@ -50,7 +50,8 @@ for crop in illustrations.values():
 missing = {p.stem for p in (gui / 'menu_sketches').glob('*.png')} - set(menu_ids)
 if missing:
     raise ValueError(f'Menu textures without illustrated sources: {missing}')
-check_masters('threads', [c['id'] for c in cards])
+card_art_names = sorted({Path(card['art']).stem for card in cards})
+check_masters('threads', card_art_names)
 check_masters('loading_briefs', [b['id'] for b in briefs if b['id'] != 'water'])
 for name in menu_ids:
     rel = Path('menu_sketches') / (name + '.png')
@@ -61,8 +62,7 @@ for brief in briefs:
         prepare(authoring / 'lessons/water.png', gui / rel, '-resize', '512x256!')
     else:
         prepare_crop(rel, '-resize', '512x256!')
-for card in cards:
-    name = card['id']
+for name in card_art_names:
     rel = Path('threads') / (name + '.png')
     prepare_crop(rel, '-resize', '256x384!')
     prepare_crop(rel, '-resize', '64x96!', '-sharpen', '0x0.6', '-filter', 'point',
@@ -79,7 +79,7 @@ for card in cards:
 if not args.gui_only and not args.check:
     model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'minecraft:item/paper', 'particle': 'minecraft:item/paper'},
              'overrides': [{'predicate': {'threads:thread_index': c['order']},
-                            'model': 'threads:item/thread_cards/' + c['id']} for c in cards]}
+                            'model': 'threads:item/thread_cards/' + Path(c['art']).stem} for c in cards]}
     (assets / 'models/item/thread_facsimile.json').write_text(json.dumps(model, indent=2) + '\n')
 print(f'{"Checked" if args.check else "Prepared"} {len(menu_ids)} menu sketches, {len(briefs)} lessons, '
-      f'{len(cards)} card portraits and {len(cards)} thumbnails.')
+      f'{len(card_art_names)} card portraits and {len(card_art_names)} thumbnails.')

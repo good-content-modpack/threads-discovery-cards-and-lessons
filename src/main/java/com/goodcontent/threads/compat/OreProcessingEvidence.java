@@ -14,5 +14,5 @@ public final class OreProcessingEvidence {
   if(stack.getTags().anyMatch(t->t.location().getNamespace().equals("ore_deposits")&&(t.location().getPath().equals(tag)||t.location().getPath().startsWith(tag+"/"))))return true;
   var id=ForgeRegistries.ITEMS.getKey(stack.getItem());return id!=null&&id.getNamespace().equals("ore_deposits")&&id.getPath().startsWith(prefix);
  }
- public static boolean consumed(ItemStack before,ItemStack after){return !before.isEmpty()&&(!ItemStack.isSameItemSameTags(before,after)||after.getCount()<before.getCount());}
+ public static boolean consumed(ItemStack before,ItemStack after){return !before.isEmpty()&&(after.isEmpty()||!ItemStack.isSameItem(before,after)||after.getCount()<before.getCount());}
 }

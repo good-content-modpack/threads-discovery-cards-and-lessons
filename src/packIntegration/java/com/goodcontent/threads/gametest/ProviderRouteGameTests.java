@@ -25,6 +25,7 @@ import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -33,6 +34,10 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class ProviderRouteGameTests {
     @GameTest(template = "empty") public static void found_tools_teach_the_owner_before_travel(GameTestHelper h) {
+        for (String provider : new String[]{"tconstruct", "seed_nurseries", "depth_scaled_cave_encounters",
+                "timed_expeditions", "spirit_shard_trading", "heat_pipes", "nutrition_and_metabolism"}) {
+            h.assertTrue(ModList.get().isLoaded(provider), "Provider route fixture requires loaded mod " + provider);
+        }
         withPlayer(h, p -> {
             var close = new PlayerContainerEvent.Close(p, p.inventoryMenu);
             p.setItemInHand(InteractionHand.MAIN_HAND, tinkersItem("hand_axe"));

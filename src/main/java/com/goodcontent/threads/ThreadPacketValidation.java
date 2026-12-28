@@ -19,8 +19,9 @@ final class ThreadPacketValidation {
     }
 
     static void resource(String value, String field) {
-        if (value == null || value.length() > 128 || ResourceLocation.tryParse(value) == null)
-            throw new IllegalArgumentException("invalid thread " + field);
+        if (value == null || value.length() > 128) throw new IllegalArgumentException("invalid thread " + field);
+        var location = ResourceLocation.tryParse(value);
+        if (location == null || location.getPath().isEmpty()) throw new IllegalArgumentException("invalid thread " + field);
     }
 
 }

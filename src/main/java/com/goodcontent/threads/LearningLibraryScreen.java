@@ -16,7 +16,8 @@ import java.util.Set;
 final class LearningLibraryScreen extends Screen {
     private static final int LIST_TOP = 48;
     private static final int ROW_HEIGHT = 34;
-    private int columns() { return ThreadLibraryLayout.calculate(width, height, briefs.size(), scrollRow).columns(); }
+    private ThreadLibraryLayout listLayout() { return ThreadLibraryLayout.calculate(width, height, briefs.size(), scrollRow); }
+    private int columns() { return listLayout().columns(); }
 
     private final List<ThreadNetwork.Card> cards;
     private final ThreadDeckScreen deck;
@@ -28,6 +29,9 @@ final class LearningLibraryScreen extends Screen {
     private boolean detail;
     private int textScroll;
     private int textMaximumScroll;
+    private int lastViewportHeight;
+    record LessonViewport(int height, int scroll, int maximumScroll) {}
+    LessonViewport lessonViewport() { return new LessonViewport(lastViewportHeight, textScroll, textMaximumScroll); }
     private Button previous;
     private Button back;
     private Button next;
@@ -45,7 +49,7 @@ final class LearningLibraryScreen extends Screen {
         this.state = LoadingBriefStore.load();
         this.seen = new HashSet<>(state.seen());
         this.session = new LoadingBriefSession(briefs, state);
-        this.scrollRow = session.index() / columns();
+        this.scrollRow = 0;
     }
 
     LearningLibraryScreen(List<ThreadNetwork.Card> cards, String lessonId) {
@@ -54,25 +58,25 @@ final class LearningLibraryScreen extends Screen {
             if (!briefs.get(index).id().equals(lessonId)) continue;
             session.move(index - session.index());
             detail = true;
-            markViewed();
             break;
         }
     }
 
     @Override
     protected void init() {
+        ensureVisible();
         addRenderableWidget(Button.builder(Component.translatable("screen.threads.cards"),
                 button -> minecraft.setScreen(deck == null ? new ThreadDeckScreen(cards) : deck))
             .bounds(8, 8, 68, 20).build());
         var layout = LoadingBriefLayout.calculate(width, height, false, 2);
         previous = addRenderableWidget(Button.builder(Component.translatable("screen.threads.loading_previous"),
-                button -> move(-1, true))
+                button -> move(-1))
             .bounds(width / 2 - 146, layout.controlsY(), 88, 20).build());
         back = addRenderableWidget(Button.builder(Component.translatable("screen.threads.lessons"),
                 button -> showList())
             .bounds(width / 2 - 50, layout.controlsY(), 100, 20).build());
         next = addRenderableWidget(Button.builder(Component.translatable("screen.threads.loading_next"),
-                button -> move(1, true))
+                button -> move(1))
             .bounds(width / 2 + 58, layout.controlsY(), 88, 20).build());
         related = addRenderableWidget(Button.builder(Component.translatable("screen.threads.related_thread"),
                 button -> openRelatedThread())
@@ -136,9 +140,16 @@ final class LearningLibraryScreen extends Screen {
             layout = LoadingBriefLayout.calculate(width, height, false, 2, false);
             text = LoadingLessonClient.lessonText(session, layout.textWidth() - 8);
         }
-        textMaximumScroll = text.maximumScroll(layout.panelHeight() - 24);
+        lastViewportHeight = layout.panelHeight() - 24;
+        textMaximumScroll = text.maximumScroll(lastViewportHeight);
         textScroll = Math.max(0, Math.min(textScroll, textMaximumScroll));
         LoadingLessonClient.renderLessonCard(graphics, session, layout, textScroll);
+        var displayed = session.commitDisplayed(state);
+        if (!displayed.equals(state)) {
+            state = displayed;
+            LoadingBriefStore.save(state);
+            seen = new HashSet<>(state.seen());
+        }
     }
 
     @Override
@@ -165,7 +176,8 @@ final class LearningLibraryScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if ((keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_SPACE) && getFocused() instanceof Button)
+        boolean activate = keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER || keyCode == GLFW.GLFW_KEY_SPACE;
+        if (activate && getFocused() instanceof Button button && button.visible && button.active)
             return super.keyPressed(keyCode, scanCode, modifiers);
         if (detail) {
             if (keyCode == GLFW.GLFW_KEY_UP || keyCode == GLFW.GLFW_KEY_DOWN || keyCode == GLFW.GLFW_KEY_PAGE_UP || keyCode == GLFW.GLFW_KEY_PAGE_DOWN) {
@@ -173,15 +185,15 @@ final class LearningLibraryScreen extends Screen {
                 textScroll = Math.max(0, Math.min(textMaximumScroll, textScroll + ((keyCode == GLFW.GLFW_KEY_UP || keyCode == GLFW.GLFW_KEY_PAGE_UP) ? -amount : amount)));
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_LEFT) { move(-1, true); return true; }
-            if (keyCode == GLFW.GLFW_KEY_RIGHT) { move(1, true); return true; }
+            if (keyCode == GLFW.GLFW_KEY_LEFT) { move(-1); return true; }
+            if (keyCode == GLFW.GLFW_KEY_RIGHT) { move(1); return true; }
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) { showList(); return true; }
         } else {
-            if (keyCode == GLFW.GLFW_KEY_LEFT) { move(-1, false); return true; }
-            if (keyCode == GLFW.GLFW_KEY_RIGHT) { move(1, false); return true; }
-            if (keyCode == GLFW.GLFW_KEY_UP) { move(-columns(), false); return true; }
-            if (keyCode == GLFW.GLFW_KEY_DOWN) { move(columns(), false); return true; }
-            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER || keyCode == GLFW.GLFW_KEY_SPACE) {
+            if (keyCode == GLFW.GLFW_KEY_LEFT) { setFocused(null); move(-1); return true; }
+            if (keyCode == GLFW.GLFW_KEY_RIGHT) { setFocused(null); move(1); return true; }
+            if (keyCode == GLFW.GLFW_KEY_UP) { moveRow(-1); return true; }
+            if (keyCode == GLFW.GLFW_KEY_DOWN) { moveRow(1); return true; }
+            if (activate) {
                 showDetail();
                 return true;
             }
@@ -192,7 +204,7 @@ final class LearningLibraryScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (detail) textScroll = Math.max(0, Math.min(textMaximumScroll, textScroll + (delta < 0 ? 24 : -24)));
-        else move(delta < 0 ? columns() : -columns(), false);
+        else if (delta != 0) moveRow(delta < 0 ? 1 : -1);
         return true;
     }
 
@@ -201,30 +213,29 @@ final class LearningLibraryScreen extends Screen {
         ensureVisible();
     }
 
-    private void move(int delta, boolean mark) {
+    private void moveRow(int direction) {
+        setFocused(null);
+        select(listLayout().moveRow(session.index(), direction, briefs.size()));
+    }
+
+    private void move(int delta) {
         session.move(delta);
         textScroll = 0;
         ensureVisible();
-        if (mark) markViewed();
         updateButtons();
     }
 
     private void showDetail() {
         detail = true;
         textScroll = 0;
-        markViewed();
         updateButtons();
     }
 
     private void showList() {
         detail = false;
         updateButtons();
-    }
-
-    private void markViewed() {
-        state = LoadingBriefRotation.commit(state, List.of(session.current().id()), briefs);
-        LoadingBriefStore.save(state);
-        seen = new HashSet<>(state.seen());
+        if (getFocused() instanceof Button button && !button.visible) setFocused(null);
+        ensureVisible();
     }
 
     private ThreadNetwork.Card relatedCard() {
@@ -268,10 +279,7 @@ final class LearningLibraryScreen extends Screen {
     }
 
     private void ensureVisible() {
-        int row = session.index() / columns();
-        int visible = visibleRows();
-        if (row < scrollRow) scrollRow = row;
-        if (row >= scrollRow + visible) scrollRow = row - visible + 1;
+        scrollRow = listLayout().reveal(session.index(), scrollRow);
     }
 
     private int visibleRows() {

@@ -54,6 +54,19 @@ public final class PlaytestLogContractTest {
         check(bounded.substring(bounded.indexOf("BC_PLAYTEST")).length() <= 2048, "record too long");
         check(bounded.contains("truncated=true"), "truncation not reported");
     }
+    @Test public void reasonTuplesAndWholeQuotedFieldsSurviveTheWireLimit() {
+        Capture sink = new Capture();
+        PlaytestLog log = new PlaytestLog("test_mod", sink, () -> 0L, new Properties());
+        log.event("a.b", "c", "server", "observed", "d", null);
+        log.event("a", "b.c", "server", "observed", "d", null);
+        log.event("a", "e".repeat(87), "server", "observed", "one", null);
+        log.event("a", "e".repeat(87), "server", "observed", "two", null);
+        log.reset("server");
+        String summary = sink.messages.get(4);
+        check(summary.contains("keys=4") && summary.contains("count.2.reason=one") && summary.contains("count.3.reason=two"), "reason collision");
+        log.event("a", "boundary", "server", "observed", "test", () -> PlaytestLog.fields("large", "big \\\" 🎣 ".repeat(1000)));
+        check(sink.messages.get(5).matches("[^\"]+ truncated=true") && !sink.messages.get(5).contains("large="), "open quote swallowed the marker");
+    }
     @Test public void traceRequiresValidMatchingFocusAndExpiresWithoutRearming() {
         Capture sink = new Capture(); sink.trace = true;
         AtomicLong now = new AtomicLong();

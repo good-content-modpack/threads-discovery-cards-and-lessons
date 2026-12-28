@@ -84,6 +84,66 @@ final class EarlyTeachingTest {
         int read = source.indexOf("level.getBlockState(pos)", handler);
         assertTrue(handler >= 0 && admission > handler && scan > admission && loaded > scan && read > loaded);
     }
+    @Test void clampedFacsimilePropertySelectsTheReviewedArtAcrossTheRange() throws Exception {
+        var root = JsonParser.parseString(Files.readString(Path.of(
+                "src/main/resources/assets/threads/models/item/thread_facsimile.json"))).getAsJsonObject();
+        var overrides = root.getAsJsonArray("overrides");
+        assertEquals(0f, ThreadArt.itemIndex("missing"));
+        assertEquals(ThreadArt.BY_ID.size(), overrides.size());
+        for (int i = 0; i < overrides.size(); i++) {
+            String id = ThreadArt.IDS.get(i);
+            var row = overrides.get(i).getAsJsonObject();
+            float value = Math.max(0, Math.min(1, ThreadArt.itemIndex(id)));
+            assertEquals(value, row.getAsJsonObject("predicate").get("threads:thread_index").getAsFloat());
+            assertEquals("threads:item/thread_cards/" + (id.equals("sharp_edge") ? "first_hand_axe" : id),
+                    row.get("model").getAsString());
+        }
+        assertNotEquals(ThreadArt.itemIndex("choose_return_point"), ThreadArt.itemIndex("find_dimensional_font"));
+    }
+
+    @Test void retiredProducersAreNotRegisteredAgainstThePackagedCatalogue() throws Exception {
+        var roots = Path.of("src/main/java/com/goodcontent/threads");
+        String hooks = Files.readString(roots.resolve("ProviderHooks.java"));
+        var retired = Set.of("PackActionThreads", "WeatherTwoThreads", "DynamicTreeThreads", "PneumaticThreads",
+                "DownedRevivalThreads", "PillagerCampaignThreads", "PlayerTraceThreads", "RailBeetleThreads",
+                "SchematicSubstitutionThreads", "EconomyThreads", "RelicsThreads", "ArsNouveauThreads");
+        for (String adapter : retired) assertFalse(hooks.contains(adapter + ".class"), adapter);
+        var mixins = Files.readString(Path.of("src/main/resources/threads.mixins.json"));
+        assertFalse(mixins.contains("ArsUpdateCasterMixin"));
+        String cues = Files.readString(roots.resolve("FirstUseCues.java"));
+        for (String witness : Set.of("LivingEntityUseItemEvent", "EntityMountEvent", "RightClickBlock",
+                "AbstractFurnaceMenu", "EntityPlaceEvent", "AttackEntityEvent", "DRYABLE")) {
+            assertFalse(cues.contains(witness), witness);
+        }
+        String ores = Files.readString(roots.resolve("compat/goodcontent/RealisticOresThreads.java"));
+        assertFalse(ores.contains("EntityItemPickupEvent"));
+        assertTrue(ores.contains("DepositSurveyEvent event"));
+        var liveRoutes = ThreadDefinitions.INSTANCE.all().stream().flatMap(x -> x.discoveryRoutes().stream())
+                .map(ThreadDefinition.Route::type).collect(Collectors.toSet());
+        assertTrue(java.util.Collections.disjoint(liveRoutes, Set.of("vessel_moved", "storm_exposure", "storm_shelter",
+                "relic_developed", "spell_effect", "geological_chunk", "create_manual_complete", "alloy_cast")));
+        String press = Files.readString(roots.resolve("compat/CreateOutcomeThreads.java"));
+        assertTrue(press.indexOf("PowerGridThreads.completed(press)") < press.indexOf("if (!OperationOwners.hasWorkObserver())"));
+        assertTrue(press.contains("OperationOwners.workCompleted(crank"));
+    }
+
+    @Test void retiredVesselSamplerCannotObserveReconnectDisplacement() throws Exception {
+        var sources = Path.of("src/main/java");
+        try (var files = Files.walk(sources)) {
+            for (var file : files.filter(path -> path.toString().endsWith(".java")).toList()) {
+                String name = file.getFileName().toString();
+                String source = Files.readString(file);
+                if (name.equals("PackActionThreads.java")) {
+                    assertFalse(source.contains("EventBusSubscriber"), "Retired sampler must not auto-register");
+                } else if (!name.equals("ValkyrienSkiesThreads.java")) {
+                    assertFalse(source.contains("PackActionThreads") || source.contains("ValkyrienSkiesThreads")
+                            || source.contains("LearningSurfacesVessel"), "Live dependency on retired vessel sampling: " + file);
+                }
+            }
+        }
+        assertTrue(ThreadSignals.matchingRoutes("vessel_moved", "carried").isEmpty());
+    }
+
     @Test void onlyTheEightSelectedCardsAreActive() {
         var catalogue = ThreadDefinitions.INSTANCE;
         assertEquals(java.util.List.of("choose_return_point", "sharp_edge", "first_hand_axe", "start_tinkers_tools",

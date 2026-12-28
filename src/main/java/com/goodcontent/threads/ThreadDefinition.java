@@ -23,7 +23,7 @@ public record ThreadDefinition(String id,String conceptId,String owner,String ti
  }
  private static void bounded(String value,int max,String field){if(value==null||value.isBlank()||value.length()>max)throw new IllegalArgumentException("invalid thread "+field);}
  public record Route(String id,String type,String value,String producer){
-  public Route{if(!id.matches("[a-z0-9_]{1,48}")||!type.matches("[a-z0-9_]{1,32}")||value==null||value.length()>160||!producer.matches("[a-z0-9_.-]{1,80}"))throw new IllegalArgumentException("invalid discovery route");}
+  public Route{if(!id.matches("[a-z0-9_]{1,48}")||!type.matches("[a-z0-9_]{1,32}")||value==null||value.isBlank()||value.length()>160||!producer.matches("[a-z0-9_.-]{1,80}"))throw new IllegalArgumentException("invalid discovery route");}
  }
  public record Doorway(String type,String target){
   private static final Set<String>TYPES=Set.of("trace_sight","rpg","diet","tconstruct","emi","ponder","font","campaign","guideme","powers","lifecycle","body");
@@ -33,7 +33,13 @@ public record ThreadDefinition(String id,String conceptId,String owner,String ti
  public static ThreadDefinition parse(JsonObject json){
   var doorway=json.has("doorway")?json.getAsJsonObject("doorway"):null;
   var routes=new java.util.ArrayList<Route>();
-  json.getAsJsonArray("discovery_routes").forEach(e->{var r=e.getAsJsonObject();routes.add(new Route(string(r,"id"),string(r,"type"),string(r,"value"),string(r,"producer")));});
+  json.getAsJsonArray("discovery_routes").forEach(e->{
+   var r=e.getAsJsonObject();
+   var value=r.get("value");
+   if(value==null||!value.isJsonPrimitive()||!value.getAsJsonPrimitive().isString())
+    throw new IllegalArgumentException("missing or non-string discovery route value");
+   routes.add(new Route(string(r,"id"),string(r,"type"),value.getAsString(),string(r,"producer")));
+  });
   String aspect=string(json,"aspect");
   var items=new java.util.ArrayList<ThreadRecipeReference>();
   if(json.has("recipe_items"))json.getAsJsonArray("recipe_items").forEach(e->items.add(ThreadRecipeReference.parse(e)));

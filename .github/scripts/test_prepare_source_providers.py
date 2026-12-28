@@ -69,6 +69,39 @@ class ProviderBootstrapTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'GitHub repository'):
                         bootstrap.plan(path)
 
+    def test_partial_manifest_lists_only_successfully_staged_providers(self):
+        output = self.root / 'published'
+        output.mkdir()
+        source = self.jar()
+        row = {**self.provider, 'sha256': bootstrap.digest(source)}
+        bootstrap.stage_one(source, output, row)
+        missing = {**row, 'repository': 'later', 'artifact': 'later.jar'}
+        bootstrap.publish_manifest(output, 'a' * 40, {'example': row, 'later': missing}, require_all=False)
+        manifest = json.loads((output / 'providers.json').read_text())
+        self.assertFalse(manifest['complete'])
+        self.assertEqual([row], manifest['providers'])
+        self.assertFalse((output / 'later.jar').exists())
+
+    def test_final_manifest_refuses_modified_or_symlinked_earlier_provider(self):
+        output = self.root / 'published'
+        output.mkdir()
+        source = self.jar()
+        row = {**self.provider, 'sha256': bootstrap.digest(source)}
+        bootstrap.stage_one(source, output, row)
+        shown = output / row['artifact']
+        for tamper in ('overwrite', 'symlink'):
+            with self.subTest(tamper=tamper):
+                if tamper == 'overwrite':
+                    shown.write_bytes(b'altered after prior provider build')
+                else:
+                    shown.unlink()
+                    shown.symlink_to(source)
+                with self.assertRaisesRegex(ValueError, 'no longer match'):
+                    bootstrap.publish_manifest(output, 'a' * 40, {'example': row}, require_all=True)
+                manifest = json.loads((output / 'providers.json').read_text())
+                self.assertFalse(manifest['complete'])
+                self.assertEqual([], manifest['providers'])
+
     def test_dependency_cycle_is_rejected(self):
         path = self.root / 'pins.json'
         path.write_text(json.dumps({'schema': 'bc.threads_ci_providers.v1', 'baselineCommit': 'a' * 40,

@@ -7,6 +7,7 @@ final class LoadingBriefSession {
     private final List<LoadingBrief> briefs;
     private final LinkedHashSet<String> viewed = new LinkedHashSet<>();
     private int index;
+    private String lastDisplayed;
 
     LoadingBriefSession(List<LoadingBrief> briefs, LoadingBriefRotation.State state) {
         this.briefs = briefs.isEmpty() ? List.of(LoadingBriefs.FALLBACK) : List.copyOf(briefs);
@@ -17,6 +18,14 @@ final class LoadingBriefSession {
     // Called after drawing, never just for selecting a page.
     boolean markDisplayed() {
         return viewed.add(current().id());
+    }
+
+    LoadingBriefRotation.State commitDisplayed(LoadingBriefRotation.State state) {
+        String current = current().id();
+        if (current.equals(lastDisplayed)) return state;
+        lastDisplayed = current;
+        markDisplayed();
+        return LoadingBriefRotation.commit(state, List.of(current), briefs);
     }
 
     LoadingBrief current() {

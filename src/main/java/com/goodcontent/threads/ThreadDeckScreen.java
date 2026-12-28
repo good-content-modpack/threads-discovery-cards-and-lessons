@@ -34,7 +34,7 @@ public class ThreadDeckScreen extends Screen {
     }
     void updateCards(List<ThreadNetwork.Card> replacement){
         cards.clear();cards.addAll(replacement.stream().filter(ThreadNetwork.Card::known).toList());
-        if(current()==null){showGrid();var list=visible();selectedId=list.isEmpty()?null:list.get(0).id();}
+        if(!detail||current()==null)showGrid();
     }
     @Override protected void init(){
         addRenderableWidget(Button.builder(Component.translatable("screen.threads.lessons"),b->minecraft.setScreen(new LearningLibraryScreen(this))).bounds(8,2,68,20).build());
@@ -43,6 +43,7 @@ public class ThreadDeckScreen extends Screen {
         doorwayButton.visible=continueButton.visible=false;
         // Construction is not exposure: another opening listener can still veto it.
         if(detail && minecraft.screen==this) markCurrentRead();
+        else if(!detail) showGrid();
     }
     @Override public boolean isPauseScreen(){return true;}
     private boolean unread(ThreadNetwork.Card c){return c.unread()&&!readHere.contains(c.id());}
@@ -61,12 +62,25 @@ public class ThreadDeckScreen extends Screen {
         if(getFocused()==doorwayButton||getFocused()==continueButton)setFocused(null);
         if(doorwayButton!=null)doorwayButton.visible=false;
         if(continueButton!=null)continueButton.visible=false;
+        var list=visible();
+        int index=visibleIndex(list,selectedId);
+        selectedId=index<0?null:list.get(index).id();
+        if(index<0)scrollRow=0;
+        else{
+            int row=index/columns(),max=Math.max(0,(list.size()+columns()-1)/columns()-visibleRows());
+            scrollRow=Math.max(0,Math.min(max,Math.max(row-visibleRows()+1,Math.min(scrollRow,row))));
+        }
     }
+    static int visibleIndex(List<ThreadNetwork.Card> list,String id){
+        for(int i=0;i<list.size();i++)if(list.get(i).id().equals(id))return i;
+        return list.isEmpty()?-1:0;
+    }
+    static int stepSelection(int index,int direction,int count){return Math.floorMod(index+direction,count);}
     private void advanceReader(){
         var next=nextUnread();if(next==null){showGrid();return;}
         selectedId=next.id();detail=true;selectCurrent();
     }
-    private void selectTopic(ThreadTopic value){topic=value;showGrid();scrollRow=0;var list=visible();selectedId=list.isEmpty()?null:list.get(0).id();}
+    private void selectTopic(ThreadTopic value){topic=value;selectedId=null;scrollRow=0;showGrid();}
 
     @Override public void render(GuiGraphics g,int mx,int my,float partial){
         hoveredItem=ItemStack.EMPTY;
@@ -149,8 +163,9 @@ public class ThreadDeckScreen extends Screen {
     @Override public boolean mouseClicked(double x,double y,int button){
         if(super.mouseClicked(x,y,button))return true;
         int total=Math.min(width-16,560),cell=total/4,start=(width-cell*4)/2;
-        if(y>=24&&y<64&&x>=start&&x<start+cell*4){int i=(int)((y-24)/20)*4+(int)((x-start)/cell);selectTopic(i==0?null:ThreadTopic.values()[i-1]);return true;}
-        if(detail){if(x<100&&y>=64&&y<82){showGrid();return true;}if(!hoveredItem.isEmpty()&&ThreadRecipeItems.click(hoveredItem,hoveredRecipe,button))return true;return true;}
+        if(button==0&&y>=24&&y<64&&x>=start&&x<start+cell*4){int i=(int)((y-24)/20)*4+(int)((x-start)/cell);selectTopic(i==0?null:ThreadTopic.values()[i-1]);return true;}
+        if(detail){if(button==0&&x<100&&y>=64&&y<82){showGrid();return true;}if(!hoveredItem.isEmpty()&&ThreadRecipeItems.click(hoveredItem,hoveredRecipe,button))return true;return true;}
+        if(button!=0)return false;
         int cardCell=(width-24)/columns(),left=(width-cardCell*columns())/2;
         if(y>=TOP&&y<TOP+visibleRows()*ROW_HEIGHT&&x>=left&&x<left+cardCell*columns()){
             int index=((int)((y-TOP)/ROW_HEIGHT)+scrollRow)*columns()+(int)((x-left)/cardCell);var list=visible();
@@ -169,9 +184,8 @@ public class ThreadDeckScreen extends Screen {
             int step=(key==GLFW.GLFW_KEY_PAGE_UP||key==GLFW.GLFW_KEY_PAGE_DOWN)?72:12;scrollText((key==GLFW.GLFW_KEY_UP||key==GLFW.GLFW_KEY_PAGE_UP)?-step:step);return true;
         }
         if(!detail&&(key==GLFW.GLFW_KEY_LEFT||key==GLFW.GLFW_KEY_RIGHT||key==GLFW.GLFW_KEY_UP||key==GLFW.GLFW_KEY_DOWN)){
-            var list=visible();if(list.isEmpty())return true;int index=0;for(int i=0;i<list.size();i++)if(list.get(i).id().equals(selectedId))index=i;
-            int step=(key==GLFW.GLFW_KEY_UP||key==GLFW.GLFW_KEY_DOWN)?columns():1;
-            index=Math.floorMod(index+((key==GLFW.GLFW_KEY_LEFT||key==GLFW.GLFW_KEY_UP)?-step:step),list.size());selectedId=list.get(index).id();
+            var list=visible();if(list.isEmpty())return true;
+            int index=stepSelection(visibleIndex(list,selectedId),(key==GLFW.GLFW_KEY_LEFT||key==GLFW.GLFW_KEY_UP)?-1:1,list.size());selectedId=list.get(index).id();
             scrollRow=Math.max(0,Math.min(scrollRow,index/columns()));if(index/columns()>=scrollRow+visibleRows())scrollRow=index/columns()-visibleRows()+1;setFocused(null);return true;
         }
         if(!detail&&activate){if(current()!=null){detail=true;selectCurrent();}return true;}

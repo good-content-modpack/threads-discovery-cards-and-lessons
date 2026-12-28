@@ -16,7 +16,7 @@ public abstract class GeologySifterOutcomeMixin {
  @Shadow private SiftingRecipe lastRecipe;
  @Unique private boolean threads$geology;
  @Inject(method="processCycle",at=@At("HEAD"),remap=false)
- private void threads$feed(CallbackInfo ci){var input=inputInv.getStackInSlot(0);threads$geology=!input.isEmpty()&&(OreProcessingEvidence.crushed(input)||(lastRecipe!=null&&OreProcessingEvidence.nativeRecipe(lastRecipe.getId())));}
+ private void threads$feed(CallbackInfo ci){threads$geology=false;if(!OperationOwners.needsCompletion("geology_sift"))return;var input=inputInv.getStackInSlot(0);threads$geology=!input.isEmpty()&&(OreProcessingEvidence.crushed(input)||(lastRecipe!=null&&OreProcessingEvidence.nativeRecipe(lastRecipe.getId())));}
  @Redirect(method="tryToInsertOutputItem",at=@At(value="INVOKE",target="Lnet/minecraftforge/items/ItemHandlerHelper;insertItemStacked(Lnet/minecraftforge/items/IItemHandler;Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/item/ItemStack;"),remap=false)
  private ItemStack threads$accepted(IItemHandler inventory,ItemStack output,boolean simulate){
   int offered=output.getCount();var remainder=ItemHandlerHelper.insertItemStacked(inventory,output,simulate);

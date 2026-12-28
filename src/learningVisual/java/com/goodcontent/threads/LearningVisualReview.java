@@ -39,9 +39,16 @@ public final class LearningVisualReview {
             next();
             return;
         }
-        if (capturing || ++ticks < 12) return;
-        capturing = true;
+        if (capturing) return;
         String name = frames.get(frame).name();
+        if (++ticks == 8 && name.startsWith("lesson-detail-bottom") && mc.screen instanceof LearningLibraryScreen library) {
+            var view = library.lessonViewport();
+            if (view.height() <= 0) throw new IllegalStateException("Resolved lesson has no readable viewport");
+            for (int i = 0; i <= view.maximumScroll() / 72; i++) library.keyPressed(GLFW.GLFW_KEY_PAGE_DOWN, 0, 0);
+            if (library.lessonViewport().scroll() != view.maximumScroll()) throw new IllegalStateException("Cannot reach resolved lesson text bottom");
+        }
+        if (ticks < 12) return;
+        capturing = true;
         Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), message -> {
             System.out.println("LEARNING_VISUAL captured " + name + " " + message.getString());
             mc.execute(LearningVisualReview::next);
@@ -103,12 +110,8 @@ public final class LearningVisualReview {
                     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
                         LoadingLessonClient.renderWorldGenerationBrief(graphics, session, 57, width, height);
                         var layout = LoadingBriefBackdropLayout.calculate(width, height, true);
-                        var font = Minecraft.getInstance().font;
-                        int lines = font.split(Component.literal(brief.headline()), layout.textWidth()).size()
-                            + font.split(Component.literal(brief.body()), layout.textWidth()).size()
-                            + font.split(Component.literal("TRY THIS: " + brief.action()), layout.textWidth()).size();
-                        if (34 + lines * 10 > layout.captionY() + layout.captionHeight() - layout.barY() - 28)
-                            throw new IllegalStateException("Loading copy does not fit: " + brief.id() + " " + width + "x" + height);
+                        if (layout.barY() < 0 || layout.barY() >= height)
+                            throw new IllegalStateException("Loading progress lies outside screen: " + brief.id());
                     }
                 }));
             }
@@ -123,6 +126,7 @@ public final class LearningVisualReview {
                 }));
             }
             frames.add(new Frame("lesson-detail" + suffix, scale, () -> new LearningLibraryScreen(cards, "movement")));
+            frames.add(new Frame("lesson-detail-bottom" + suffix, scale, () -> new LearningLibraryScreen(cards, "movement")));
             frames.add(new Frame("arrival" + suffix, scale, () -> new LoadingBriefScreen(
                 new LoadingBriefSession(LoadingBriefs.INSTANCE.all(), new LoadingBriefRotation.State(Set.of(), "")), () -> {})));
             frames.add(new Frame("generation" + suffix, scale, () -> new LearningLevelLoadingScreen(

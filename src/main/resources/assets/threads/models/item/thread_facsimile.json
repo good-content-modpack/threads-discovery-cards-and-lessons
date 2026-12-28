@@ -7,49 +7,49 @@
   "overrides": [
     {
       "predicate": {
-        "threads:thread_index": 1
+        "threads:thread_index": 0.015625
       },
       "model": "threads:item/thread_cards/choose_return_point"
     },
     {
       "predicate": {
-        "threads:thread_index": 2
+        "threads:thread_index": 0.03125
       },
       "model": "threads:item/thread_cards/first_hand_axe"
     },
     {
       "predicate": {
-        "threads:thread_index": 3
+        "threads:thread_index": 0.046875
       },
       "model": "threads:item/thread_cards/first_hand_axe"
     },
     {
       "predicate": {
-        "threads:thread_index": 4
+        "threads:thread_index": 0.0625
       },
       "model": "threads:item/thread_cards/start_tinkers_tools"
     },
     {
       "predicate": {
-        "threads:thread_index": 5
+        "threads:thread_index": 0.078125
       },
       "model": "threads:item/thread_cards/make_backpack"
     },
     {
       "predicate": {
-        "threads:thread_index": 10
+        "threads:thread_index": 0.15625
       },
       "model": "threads:item/thread_cards/transplanted_cultivar"
     },
     {
       "predicate": {
-        "threads:thread_index": 23
+        "threads:thread_index": 0.359375
       },
       "model": "threads:item/thread_cards/maintain_tinkers_tool"
     },
     {
       "predicate": {
-        "threads:thread_index": 44
+        "threads:thread_index": 0.6875
       },
       "model": "threads:item/thread_cards/find_dimensional_font"
     }

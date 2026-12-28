@@ -27,8 +27,8 @@ public final class ExecutionReporter implements TestReporter {
     private final TestReporter logging = new LogTestReporter();
 
     private ExecutionReporter(Path output) {
-        this.output = output;
-        report.put("profile", "full");
+        this.output = output.toAbsolutePath().normalize();
+        report.put("profile", System.getProperty("bc.gametest.threads.profile", "full"));
         report.put("run_token", System.getProperty("bc.gametest.threads.runToken"));
         report.put("registered", GameTestRegistry.getAllTestFunctions().stream()
             .filter(test -> test.getStructureName().startsWith("threads:"))

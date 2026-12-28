@@ -1,7 +1,5 @@
 package com.goodcontent.threads.diagnostics;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -34,11 +32,5 @@ public final class PlaytestDiagnostics {
             LOG.status("common", version("threads"), source(), () -> PlaytestLog.fields("enabled", true, "hud_notifications_version", version("hud_notifications"), "lineage_version", version("lineage")));
         }
     }
-    @Mod.EventBusSubscriber(modid = "threads", value = Dist.CLIENT)
-    public static final class Client {
-        @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
-            if (event.phase == TickEvent.Phase.END && LOG.enabled("summary")) LOG.summary("client");
-        }
-        @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { LOG.reset("client"); }
-    }
+    // All producers are server-side; an integrated client shares this sink and must never drain it.
 }

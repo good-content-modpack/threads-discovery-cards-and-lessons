@@ -11,15 +11,15 @@ minecraft.runs.gameTestServer.property('bc.gametest.threads.report', executionRe
 minecraft.runs.gameTestServer.workingDirectory(runDirectory.get().asFile)
 minecraft.runs.gameTestServer.property('bc.gametest.threads.runToken', runToken)
 
-def validateExecution = { File reportFile, List<String> expected, String token ->
+def validateExecution = { File reportFile, List<String> expected, String token, String profile = 'full' ->
         if (!expected || expected.toSet().size() != expected.size()) {
             throw new GradleException('GameTest profile must contain unique, nonempty expected IDs')
         }
         if (!reportFile.isFile()) throw new GradleException("Missing fresh GameTest execution report: ${reportFile}")
         def report = new JsonSlurper().parse(reportFile)
         if (report.run_token != token) throw new GradleException('Stale GameTest execution token')
-        if (report.profile != 'full' || report.finished != true) {
-            throw new GradleException('GameTest run did not finish the full profile')
+        if (report.profile != profile || report.finished != true) {
+            throw new GradleException("GameTest run did not finish profile ${profile}")
         }
         def registered = report.registered
         def executed = report.results.collect { it.id }
@@ -45,8 +45,9 @@ def validateNativeLog = { File log, int required ->
     def text = log.getText('UTF-8')
     def errors = text.readLines().findAll { (it =~ /^(?:\[[^\]\r\n]+\]\s+)?\[(?:[^\]\r\n]+\/)?(?:ERROR|FATAL)\](?:\s|$)/) || it.contains('Mixin apply failed') }
     if (errors) throw new GradleException("Native failed-operation/ERROR/FATAL: ${errors.take(8)}")
-    def complete = (text =~ /(?m)^.*\[[^\]\r\n]*GameTestServer[^\]\r\n]*\]: =+ ([0-9]+) GAME TESTS COMPLETE =+\s*$/).collect { it[1].toInteger() }
-    def passed = (text =~ /(?m)^.*\[[^\]\r\n]*GameTestServer[^\]\r\n]*\]: All ([0-9]+) required tests passed :\)\s*$/).collect { it[1].toInteger() }
+    def gameTestHeader = /^\[[^\]\r\n]+\] \[[^\]\r\n]+\/INFO\] \[net\.minecraft\.gametest\.framework\.GameTestServer\/\]: /
+    def complete = (text =~ /(?m)${gameTestHeader}=+ ([0-9]+) GAME TESTS COMPLETE =+\h*$/).collect { it[1].toInteger() }
+    def passed = (text =~ /(?m)${gameTestHeader}All ([0-9]+) required tests passed :\)\h*$/).collect { it[1].toInteger() }
     if (complete != [required] || passed != [required])
         throw new GradleException("Incomplete native profile: expected=${required}; completed=${complete}; passed=${passed}")
 }
@@ -72,16 +73,88 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     }
 }
 
+def verifyPackProviderRoutes = tasks.register('verifyPackProviderRoutes') {
+    group = 'verification'
+    description = 'Runs the ordinary Threads suite plus the eight opt-in provider-route tests.'
+    if (!project.ext.packRouteRun) doFirst {
+        throw new GradleException('Bind -PpackRouteProviderDir and -PpackRouteProviderManifest to a reviewed named-runtime bundle')
+    }
+}
+if (project.ext.packRouteRun) {
+    def providerDir = project.ext.packRouteProviderDir.get()
+    def providerManifest = project.ext.packRouteProviderManifest.get()
+    def token = UUID.randomUUID().toString()
+    def directory = layout.buildDirectory.dir('pack-routes/' + token).get().asFile
+    def report = new File(directory, 'execution.json')
+    def providerProfile = file('gametest/profiles/pack-routes.txt')
+    def run = minecraft.runs.getByName('packRouteGameTestServer')
+    run.workingDirectory(directory)
+    run.property('bc.gametest.threads.profile', 'pack-routes')
+    run.property('bc.gametest.threads.runToken', token)
+    run.property('bc.gametest.threads.report', report.absolutePath)
+    def allocate = tasks.register('allocatePackRouteAttempt') {
+        doLast {
+            if (file(run.workingDirectory).canonicalFile != directory.absoluteFile)
+                throw new GradleException("Provider route run refuses a redirected directory: ${directory}")
+            java.nio.file.Files.createDirectories(directory.parentFile.toPath())
+            java.nio.file.Files.createDirectory(directory.toPath())
+        }
+    }
+    tasks.matching { it.name.startsWith('prepareRunPackRouteGameTestServer') }.configureEach { dependsOn(allocate) }
+    tasks.matching { it.name == 'runPackRouteGameTestServer' }.configureEach {
+        dependsOn(allocate)
+        inputs.file(providerManifest)
+        inputs.files(fileTree(providerDir) { include '*.jar' })
+        doFirst {
+            if (file(run.workingDirectory).canonicalFile != directory.absoluteFile || !directory.isDirectory() ||
+                    ['world', 'logs', 'providers.json'].any { new File(directory, it).exists() })
+                throw new GradleException("Provider route run refuses a reused or redirected directory: ${directory}")
+            def pinned = new JsonSlurper().parse(providerManifest)
+            def jars = fileTree(providerDir) { include '*.jar' }.files
+            if (!(pinned instanceof Map) || !pinned || pinned.keySet() != jars.collect { it.name }.toSet())
+                throw new GradleException('Provider manifest must enumerate exactly the supplied named-runtime JAR filenames')
+            jars.each { jar ->
+                if (java.nio.file.Files.isSymbolicLink(jar.toPath())) throw new GradleException("Symlink provider: ${jar}")
+                def digest = java.security.MessageDigest.getInstance('SHA-256')
+                jar.withInputStream { stream ->
+                    byte[] buffer = new byte[1024 * 128]
+                    for (int count = stream.read(buffer); count != -1; count = stream.read(buffer)) digest.update(buffer, 0, count)
+                }
+                if (digest.digest().encodeHex().toString() != pinned[jar.name])
+                    throw new GradleException("Provider route input changed: ${jar}")
+            }
+            ensureNativeProperties(directory)
+            java.nio.file.Files.copy(providerManifest.toPath(), new File(directory, 'providers.json').toPath())
+            copy {
+                from(file('src/main/resources/gameteststructures').isDirectory() ? file('src/main/resources/gameteststructures') : file('gameteststructures'))
+                into(new File(directory, 'gameteststructures'))
+            }
+        }
+        doLast {
+            def expected = (expectedProfile.readLines() + providerProfile.readLines()).collect { it.trim() }.findAll { it && !it.startsWith('#') }
+            validateExecution(report, expected, token, 'pack-routes')
+            validateNativeLog(new File(directory, 'logs/latest.log'), expected.size())
+            def debug = new File(directory, 'logs/debug.log')
+            if (debug.isFile()) validateNativeLog(debug, expected.size())
+        }
+    }
+    verifyPackProviderRoutes.configure { dependsOn('runPackRouteGameTestServer') }
+}
+
 // Exercise the same parser without launching Forge for each negative case.
 tasks.register('verifyGameTestEvidenceGuard') {
     group = 'verification'
     doLast {
-        def fixture = layout.buildDirectory.file('gametest-guard-fixtures/execution.json').get().asFile
-        fixture.parentFile.mkdirs()
+        def root = layout.buildDirectory.dir('gametest-guard-fixtures').get().asFile.toPath()
+        java.nio.file.Files.createDirectories(root)
+        def attempt = java.nio.file.Files.createTempDirectory(root, 'case-')
+        def fixture = attempt.resolve('execution.json').toFile()
         def valid = [profile: 'full', run_token: 'current', finished: true,
                      registered: ['required'], results: [[id: 'required', status: 'passed']]]
         fixture.text = groovy.json.JsonOutput.toJson(valid)
         validateExecution(fixture, ['required'], 'current')
+        fixture.text = groovy.json.JsonOutput.toJson(valid + [profile: 'pack-routes'])
+        validateExecution(fixture, ['required'], 'current', 'pack-routes')
         def invalid = [
             valid + [run_token: 'previous'], valid + [finished: false],
             valid + [registered: []], valid + [registered: ['other']],
@@ -93,12 +166,19 @@ tasks.register('verifyGameTestEvidenceGuard') {
         invalid.each { payload ->
             fixture.text = payload
             boolean rejected = false
-            try { validateExecution(fixture, ['required'], 'current') } catch (Exception expected) { rejected = true }
+            try { validateExecution(fixture, ['required'], 'current') }
+            catch (groovy.json.JsonException malformed) { if (payload == '{"profile":') rejected = true; else throw malformed }
+            catch (GradleException expected) {
+                if (expected.message.startsWith('Missing fresh')) throw expected
+                rejected = true
+            }
             if (!rejected) throw new GradleException("Execution guard accepted invalid evidence: ${payload}")
         }
         java.nio.file.Files.deleteIfExists(fixture.toPath())
         boolean rejectedMissing = false
-        try { validateExecution(fixture, ['required'], 'current') } catch (Exception expected) { rejectedMissing = true }
+        try { validateExecution(fixture, ['required'], 'current') }
+        catch (GradleException expected) { if (expected.message.startsWith('Missing fresh')) rejectedMissing = true; else throw expected }
+        java.nio.file.Files.delete(attempt)
         if (!rejectedMissing) throw new GradleException('Execution guard accepted missing evidence')
         logger.lifecycle('GameTest execution guard rejected 11 invalid/missing evidence cases')
     }
@@ -123,7 +203,12 @@ tasks.register('verifyColdNativeFixtureGuard') {
         def log = new File(root, 'latest.log')
         log.setText(valid + line + 'quoted [main/ERROR] payload is not severity\n', 'UTF-8')
         validateNativeLog(log, expected)
-        def invalid = ['', line + 'All ' + expected + ' required tests passed :)\n',
+        def fake = valid.replace('GameTestServer/', 'FakeGameTestServer/')
+        def quote = valid.readLines().collect { line.replace('GameTestServer/', 'OtherLogger/') + it }.join('\n') + '\n'
+        def debugLog = valid.replace('/INFO]', '/DEBUG]')
+        log.setText(valid + fake + quote + debugLog, 'UTF-8')
+        validateNativeLog(log, expected)
+        def invalid = ['', fake, quote, debugLog, line + 'All ' + expected + ' required tests passed :)\n',
                 valid.replace('All ' + expected, 'All ' + (expected + 1)), valid + valid,
                 valid + '[main/ERROR] real failure\n', valid + '[Server thread/FATAL] real failure\n',
                 valid + '[main/INFO] Mixin apply failed\n']

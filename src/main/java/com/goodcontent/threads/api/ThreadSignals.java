@@ -6,6 +6,10 @@ import net.minecraft.server.level.ServerPlayer;
 public final class ThreadSignals {
     private ThreadSignals() {}
 
+    /** @deprecated No credit is granted without a stable completed-operation token.
+     * Use {@link #emit(ServerPlayer, String, String, String)} and keep the token unchanged on retries.
+     */
+    @Deprecated
     public static void emit(ServerPlayer player, String type, String value) {
         com.goodcontent.threads.ThreadSignals.emit(player, type, value);
     }

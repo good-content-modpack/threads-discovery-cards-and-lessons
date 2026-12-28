@@ -24,7 +24,7 @@ public final class WorldLifecycleThreads {
             String lineage = lineageId(player.server);
             var visit = nextVisit(previous, lineage, current);
             if (visit == null) return false;
-            writePlayerData(player.server, key, player.getUUID(), visit);
+            if (visit != previous) writePlayerData(player.server, key, player.getUUID(), visit);
             return visit.getBoolean("pending");
         } catch (IOException failure) {
             com.mojang.logging.LogUtils.getLogger().warn("Could not verify the auxiliary Threads successor visit", failure);
@@ -36,6 +36,7 @@ public final class WorldLifecycleThreads {
         boolean sameLineage = previous.contains("generation", net.minecraft.nbt.Tag.TAG_LONG)
                 && lineage.equals(previous.getString("lineage"));
         if (sameLineage && current < previous.getLong("generation")) return null;
+        if (sameLineage && current == previous.getLong("generation") && previous.contains("pending", net.minecraft.nbt.Tag.TAG_BYTE)) return previous;
         boolean successor = sameLineage && (current > previous.getLong("generation") || previous.getBoolean("pending"));
         CompoundTag visit = new CompoundTag();
         visit.putString("lineage", lineage); visit.putLong("generation", current); visit.putBoolean("pending", successor);

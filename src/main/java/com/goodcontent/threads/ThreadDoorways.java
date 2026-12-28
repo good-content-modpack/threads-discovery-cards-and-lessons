@@ -44,9 +44,20 @@ final class ThreadDoorways {
             default -> "";
         };
         if (name.isEmpty()) return null;
-        for (KeyMapping key : Minecraft.getInstance().options.keyMappings)
-            if (key.getName().equals(name) && !key.isUnbound()) return key;
-        return null;
+        return uniqueBoundMapping(Minecraft.getInstance().options.keyMappings, name);
+    }
+
+    static KeyMapping uniqueBoundMapping(KeyMapping[] mappings, String name) {
+        KeyMapping selected = null;
+        for (KeyMapping key : mappings) {
+            if (key.getName().equals(name) && !key.isUnbound()) {
+                if (selected != null) return null;
+                selected = key;
+            }
+        }
+        if (selected == null) return null;
+        for (KeyMapping key : mappings) if (key != selected && !key.isUnbound() && key.getKey().equals(selected.getKey())) return null;
+        return selected;
     }
 
     static void open(ThreadNetwork.Card card) {

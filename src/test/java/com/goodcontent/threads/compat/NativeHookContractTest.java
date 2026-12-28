@@ -64,6 +64,32 @@ final class NativeHookContractTest {
         }
     }
 
+    @Test void bloodAltarAnchorIsAfterTheRecipeOutputWriteAndNotAnInputMutation() throws Exception {
+        String owner = "wayoftime/bloodmagic/altar/BloodAltar";
+        var source = readNative(owner, System.getProperty("threads.optionalCompileClasspath"));
+        var update = source.methods.stream().filter(m -> m.name.equals("updateAltar")).findFirst().orElseThrow();
+        int craftedOutput = -1, paidWrite = -1, cooldown = -1;
+        for (int i = 0; i < update.instructions.size(); ++i) {
+            var insn = update.instructions.get(i);
+            if (insn instanceof MethodInsnNode m && m.owner.equals("wayoftime/bloodmagic/api/event/BloodMagicCraftedEvent$Altar")
+                    && m.name.equals("getOutput")) {
+                assertEquals(-1, craftedOutput);
+                craftedOutput = i;
+            }
+            if (insn instanceof MethodInsnNode m && m.owner.equals("wayoftime/bloodmagic/common/tile/TileAltar")
+                    && (m.name.equals("setItem") || m.name.equals("m_6836_"))) {
+                assertEquals(-1, paidWrite);
+                paidWrite = i;
+            }
+            if (insn instanceof FieldInsnNode f && f.owner.equals(owner) && f.name.equals("cooldownAfterCrafting")
+                    && f.getOpcode() == org.objectweb.asm.Opcodes.PUTFIELD && craftedOutput >= 0) {
+                assertEquals(-1, cooldown);
+                cooldown = i;
+            }
+        }
+        assertTrue(craftedOutput >= 0 && craftedOutput < paidWrite && paidWrite < cooldown);
+    }
+
     private ClassNode readNative(String name, String classpath) throws IOException {
         if (classes.containsKey(name)) return classes.get(name);
         String resource = name + ".class";

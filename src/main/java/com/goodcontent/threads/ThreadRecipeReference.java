@@ -12,9 +12,11 @@ import java.util.function.Function;
 /** Fixed catalogue references; recipe results remain owned by the native recipe manager. */
 public record ThreadRecipeReference(String id, boolean recipe) {
     public ThreadRecipeReference {
-        if (id == null || id.isBlank() || id.length() > 128 || ResourceLocation.tryParse(id) == null
-            || ResourceLocation.tryParse(id).getPath().isEmpty())
-            throw new IllegalArgumentException("invalid preview reference");
+        if (id == null || id.isBlank() || id.length() > 128) throw new IllegalArgumentException("invalid preview reference");
+        var location = ResourceLocation.tryParse(id);
+        if (location == null || location.getPath().isEmpty()) throw new IllegalArgumentException("invalid preview reference");
+        id = location.toString();
+        if (id.length() > 128) throw new IllegalArgumentException("preview reference exceeds wire bound after normalization");
     }
     static ThreadRecipeReference parse(JsonElement value) {
         if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString())

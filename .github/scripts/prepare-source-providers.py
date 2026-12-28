@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tempfile
 import tomllib
 import zipfile
 
@@ -21,7 +22,45 @@ def git(checkout, *args):
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def stage_one(source, output, provider):
+    target = output / provider['artifact']
+    if target.exists() or target.is_symlink():
+        raise ValueError(f'occupied provider destination: {target}')
+    with tempfile.NamedTemporaryFile(dir=output, prefix='.provider-', delete=False) as stream:
+        temporary = Path(stream.name)
+    try:
+        shutil.copyfile(source, temporary)
+        if digest(temporary) != provider['sha256']:
+            raise ValueError(f'provider changed during copy: {source}')
+        os.replace(temporary, target)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def publish_manifest(output, baseline, staged, require_all):
+    valid, rejected = [], []
+    for provider in staged.values():
+        path = output / provider['artifact']
+        if path.is_symlink() or not path.is_file() or digest(path) != provider['sha256']:
+            rejected.append(provider['repository'])
+        else:
+            valid.append(provider)
+    manifest = {'repository': 'threads-discovery-cards-and-lessons', 'baselineCommit': baseline,
+                'complete': require_all and not rejected, 'providers': valid}
+    with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=output, prefix='.manifest-', delete=False) as stream:
+        temporary = Path(stream.name)
+        json.dump(manifest, stream, indent=2)
+        stream.write('\n')
+    try:
+        os.replace(temporary, output / 'providers.json')
+    finally:
+        temporary.unlink(missing_ok=True)
+    if require_all and rejected:
+        raise ValueError(f'staged provider files no longer match the manifest: {rejected}')
 
 
 def plan(path):
@@ -126,7 +165,7 @@ def validate_checkout(checkout, p):
 
 def prepare(args):
     pins, ordered = plan(args.pins)
-    payloads = baseline_payloads(args.pack_root.resolve(), pins, ordered)
+    baseline = baseline_payloads(args.pack_root.resolve(), pins, ordered)
     if args.validate_local is not None:
         for p in ordered:
             if 'sourceCommit' in p:
@@ -143,31 +182,33 @@ def prepare(args):
     sources.mkdir(parents=True, exist_ok=False)
     env = {**os.environ, 'BC_CUSTOM_MOD_JAR_DIR': str(output)}
 
-    def manifest():
-        (output / 'providers.json').write_text(json.dumps({
-            'repository': 'threads-discovery-cards-and-lessons', 'baselineCommit': pins['baselineCommit'],
-            'providers': list(payloads.values())}, indent=2) + '\n')
-
-    for p in ordered:
-        name = p['repository']
-        if 'sourceCommit' not in p:
-            shutil.copyfile(args.pack_root / 'mods' / p['artifact'], output / p['artifact'])
-            continue
-        checkout = sources / name
-        subprocess.run(['git', 'init', str(checkout)], check=True)
-        subprocess.run(['git', '-C', str(checkout), 'remote', 'add', 'origin',
-                        f"https://github.com/{p['github']}.git"], check=True)
-        subprocess.run(['git', '-C', str(checkout), 'fetch', '--depth=1', 'origin', p['sourceCommit']], check=True)
-        subprocess.run(['git', '-C', str(checkout), 'checkout', '--detach', 'FETCH_HEAD'], check=True)
-        validate_checkout(checkout, p)
-        subprocess.run(['./gradlew', '--no-daemon', 'stageRuntimeJar'], cwd=checkout, env=env, check=True)
-        validate_checkout(checkout, p)
-        source = checkout / 'build/libs' / p['artifact']
-        validate_jar(source, p)
-        shutil.copyfile(source, output / p['artifact'])
-        payloads[name] = {**p, 'sha256': digest(source), 'origin': 'source'}
-        manifest()
-    manifest()
+    staged = {}
+    try:
+        for p in ordered:
+            name = p['repository']
+            if 'sourceCommit' not in p:
+                source = args.pack_root / 'mods' / p['artifact']
+                payload = baseline[name]
+            else:
+                checkout = sources / name
+                subprocess.run(['git', 'init', str(checkout)], check=True)
+                subprocess.run(['git', '-C', str(checkout), 'remote', 'add', 'origin',
+                                f"https://github.com/{p['github']}.git"], check=True)
+                subprocess.run(['git', '-C', str(checkout), 'fetch', '--depth=1', 'origin', p['sourceCommit']], check=True)
+                subprocess.run(['git', '-C', str(checkout), 'checkout', '--detach', 'FETCH_HEAD'], check=True)
+                validate_checkout(checkout, p)
+                subprocess.run(['./gradlew', '--no-daemon', 'stageRuntimeJar'], cwd=checkout, env=env, check=True)
+                validate_checkout(checkout, p)
+                source = checkout / 'build/libs' / p['artifact']
+                validate_jar(source, p)
+                payload = {**p, 'sha256': digest(source), 'origin': 'source'}
+            stage_one(source, output, payload)
+            staged[name] = payload
+            publish_manifest(output, pins['baselineCommit'], staged, require_all=False)
+    except BaseException:
+        publish_manifest(output, pins['baselineCommit'], staged, require_all=False)
+        raise
+    publish_manifest(output, pins['baselineCommit'], staged, require_all=True)
     print(f'Staged {len(ordered)} verified-identity provider JARs to {output}')
 
 

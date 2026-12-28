@@ -41,7 +41,8 @@ record LoadingBriefLayout(
         int panelWidth = Math.min(700, Math.max(120, screenWidth - margin * 2));
         int panelX = (screenWidth - panelWidth) / 2;
         boolean showArt = allowArt && panelWidth >= 356 && panelHeight >= 112;
-        int artWidth = showArt ? 2 * (Math.min(280, Math.max(112, panelWidth * 2 / 5 - 12)) / 2) : 0;
+        showArt &= panelHeight > 24;
+        int artWidth = showArt ? Math.min(2 * (panelHeight - 24), 2 * (Math.min(280, Math.max(112, panelWidth * 2 / 5 - 12)) / 2)) : 0;
         int artHeight = artWidth / 2;
         int artX = panelX + 12;
         int artY = panelY + Math.max(12, (panelHeight - artHeight) / 2);

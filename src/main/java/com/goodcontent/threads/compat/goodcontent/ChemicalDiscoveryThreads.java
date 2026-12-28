@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -48,7 +49,11 @@ public final class ChemicalDiscoveryThreads {
             Sources data = new Sources();
             for (Tag entry : tag.getList("sources", Tag.TAG_COMPOUND)) {
                 CompoundTag item = (CompoundTag) entry;
-                if (item.hasUUID("owner")) data.entries.put(item.getLong("pos"), new Source(item.getUUID("owner"), item.getString("block")));
+                if (!item.hasUUID("owner") || !item.contains("pos", Tag.TAG_LONG) || !item.contains("block", Tag.TAG_STRING)) continue;
+                String block = item.getString("block");
+                var id = ResourceLocation.tryParse(block);
+                if (id == null || id.getPath().isEmpty() || !id.toString().equals(block)) continue;
+                data.entries.put(item.getLong("pos"), new Source(item.getUUID("owner"), block));
             }
             return data;
         }

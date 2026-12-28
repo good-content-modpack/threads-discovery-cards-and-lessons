@@ -2,6 +2,7 @@ package com.goodcontent.threads.compat.goodcontent;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import org.junit.jupiter.api.Test;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,6 +23,28 @@ class ChemicalSourceOwnershipTest {
         var nextRestart = ChemicalDiscoveryThreads.Sources.load(restored.save(new CompoundTag()));
         assertNull(nextRestart.owner(ore, "ore_deposits:uranium_host"));
         assertEquals(placer, nextRestart.owner(other, "ore_deposits:thorium_host"));
+    }
+
+    @Test void malformedDuplicateRowsCannotDisplaceAValidOriginOwner() {
+        String block = "ore_deposits:uranium_host";
+        UUID validOwner = UUID.randomUUID();
+        var original = new ChemicalDiscoveryThreads.Sources();
+        original.record(BlockPos.ZERO, validOwner, block);
+        for (java.util.function.Consumer<CompoundTag> makeMalformed : java.util.List.<java.util.function.Consumer<CompoundTag>>of(
+                row -> row.remove("pos"), row -> row.putInt("pos", 0), row -> row.remove("block"),
+                row -> row.putInt("block", 0), row -> row.putString("block", "ore_deposits:"),
+                row -> row.putString("block", "uranium_host"), row -> row.putString("block", "ore_deposits:INVALID"),
+                row -> row.putString("owner", "not-a-uuid"))) {
+            CompoundTag saved = original.save(new CompoundTag());
+            var list = saved.getList("sources", Tag.TAG_COMPOUND);
+            var malformed = list.getCompound(0).copy();
+            malformed.putUUID("owner", UUID.randomUUID());
+            makeMalformed.accept(malformed);
+            list.add(malformed);
+            var loaded = ChemicalDiscoveryThreads.Sources.load(saved);
+            assertEquals(validOwner, loaded.owner(BlockPos.ZERO, block), malformed.toString());
+            assertFalse(loaded.isDirty(), "Load must not rewrite the existing save on its own");
+        }
     }
 
     @Test void NewPlacementReplacesPriorOwnerAndBreakClearsIt() {
