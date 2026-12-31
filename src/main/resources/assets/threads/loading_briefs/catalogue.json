@@ -195,8 +195,8 @@
       "sources": ["mod_source/pillager-scouts-and-hunting-parties/src/main/kotlin/com/goodcontent/pillagerscouts/system/InvasionRuntime.kt"],
       "owner": "pillager-scouts-and-hunting-parties",
       "category": "Threats",
-      "headline": "Pillager Assault Warnings",
-      "body": "A scouting party is not a full assault. An assault warning gives you time to reach shelter, gather supplies and prepare your defenses.",
+      "headline": "Incursion Warnings",
+      "body": "Driving off a Hunting Party is a victory. You don’t need to chase it. An Assault brings three waves, so take shelter and gather supplies.",
       "action": "Prepare defenses when an assault is announced.",
       "art": "threads:textures/gui/loading_briefs/campaigns.png"
     }
