@@ -2,7 +2,6 @@ package com.goodcontent.threads;
 
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -28,22 +27,20 @@ public final class MenuSketchClient {
     @SubscribeEvent public static void render(ScreenEvent.Render.Post event) {
         if (!(event.getScreen() instanceof TitleScreen screen) || sketch == null
                 || screen.width < 320 || screen.height < 200) return;
-        float scale = Math.min(screen.width * .405f / 512, screen.height * .79f / 342);
-        int width = Math.round(512 * scale), height = Math.round(342 * scale);
-        int x = Math.round(screen.width * .2675f) - width / 2;
-        int y = (screen.height - height) / 2;
-        for (var child : screen.children()) {
-            if (child instanceof AbstractWidget widget && widget.visible && overlaps(x, y, width, height,
-                    widget.getX(), widget.getY(), widget.getWidth(), widget.getHeight())) return;
-        }
+        var page = layout(screen.width, screen.height);
         var graphics = event.getGuiGraphics();
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, 400);
-        graphics.blit(sketch, x, y, width, height, 0, 0, 512, 342, 512, 342);
+        graphics.blit(sketch, page.x(), page.y(), page.width(), page.height(), 0, 0, 512, 342, 512, 342);
         graphics.pose().popPose();
     }
 
-    static boolean overlaps(int x, int y, int w, int h, int bx, int by, int bw, int bh) {
-        return bw > 0 && bh > 0 && x < bx + bw && bx < x + w && y < by + bh && by < y + h;
+    record Bounds(int x, int y, int width, int height) {}
+
+    static Bounds layout(int screenWidth, int screenHeight) {
+        float scale = Math.min(screenWidth * .405f / 512, screenHeight * .79f / 342);
+        int width = Math.round(512 * scale), height = Math.round(342 * scale);
+        return new Bounds(Math.round(screenWidth * .2675f) - width / 2,
+            (screenHeight - height) / 2, width, height);
     }
 }

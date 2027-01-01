@@ -85,7 +85,7 @@
       "owner": "cross-mod-fixes-and-tweaks",
       "category": "Movement",
       "headline": "Movement Controls",
-      "body": "Vault and Dodge are available from the start. Fast run ({fast_run}) into a low obstacle to vault. Press Dodge ({dodge}) while moving to dodge in that direction. Watch your stamina.",
+      "body": "Double-tap left ({left}), back ({back}) or right ({right}) on the ground to dash up to two blocks. Each dash costs 200 ParCool stamina. Fast run ({fast_run}) into a low obstacle to vault.",
       "action": "Practice the movements on safe ground.",
       "art": "threads:textures/gui/loading_briefs/movement.png"
     },
